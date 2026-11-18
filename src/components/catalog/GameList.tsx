@@ -7,7 +7,7 @@ import type { GameSummary } from '@/lib/catalog/types'
 /** Compact "archive index" view. */
 export function GameList({ items }: { items: GameSummary[] }) {
   return (
-    <div className="overflow-x-auto rounded-sm bg-surface">
+    <div className="overflow-x-auto rounded-xl bg-surface">
       <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
         <caption className="sr-only">Games</caption>
         <thead>

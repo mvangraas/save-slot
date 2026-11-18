@@ -1,5 +1,5 @@
-import { LoadingState } from '@/components/retro/LoadingState'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 
 export default function Loading() {
-  return <LoadingState />
+  return <PageSkeleton />
 }

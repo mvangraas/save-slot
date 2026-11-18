@@ -4,10 +4,10 @@ import type { Platform } from '@/lib/types'
 
 type Props = {
   children: ReactNode
-  /** gb = classic green LCD · gbc = berry/purple panel */
+  /** gb = green phosphor display · gbc = violet display */
   tone?: Platform
   scanlines?: boolean
-  /** Small engraved label above the screen, like the bezel text on a handheld. */
+  /** Small label above the screen, like the bezel text on a handheld. */
   bezelLabel?: string
   className?: string
   screenClassName?: string
@@ -16,8 +16,8 @@ type Props = {
 }
 
 /**
- * A "screen inside a bezel". Text colours are fixed per tone so contrast is
- * guaranteed regardless of light/dark theme (see contrast tests).
+ * A "screen inside a bezel": a glass frame around a dark display. The text colours inside are
+ * remapped per tone in globals.css ([data-tone]), so contrast holds in both themes.
  */
 export function LcdPanel({
   children,
@@ -32,36 +32,48 @@ export function LcdPanel({
   return (
     <Tag
       className={cn(
-        'rounded-md bg-shell-800 p-3 shadow-[inset_0_2px_0_rgb(255_255_255/0.06),0_2px_0_rgb(0_0_0/0.4)] sm:p-4',
+        'relative rounded-3xl border border-glass-border bg-surface/70 p-2 shadow-[var(--shadow-card)] backdrop-blur-xl sm:p-2.5',
         className,
       )}
       {...rest}
     >
       {bezelLabel ? (
-        <div className="mb-2 flex items-center gap-2 font-display text-[0.6875rem] tracking-widest text-shell-300 uppercase">
-          <span aria-hidden className="h-0.5 flex-1 bg-shell-600" />
+        <div className="flex items-center gap-3 px-3 pt-1.5 pb-2.5 eyebrow">
+          <span
+            aria-hidden
+            className={cn(
+              'size-1.5 animate-pulse-dot rounded-full',
+              tone === 'gb' ? 'bg-[#a3e635]' : 'bg-[#a78bfa]',
+            )}
+          />
           {bezelLabel}
-          <span aria-hidden className="h-0.5 flex-1 bg-shell-600" />
+          <span aria-hidden className="h-px flex-1 bg-linear-90 from-line to-transparent" />
         </div>
       ) : null}
       <div
         data-tone={tone}
         className={cn(
-          'relative overflow-hidden rounded-sm p-4 shadow-[inset_0_0_0_2px_rgb(0_0_0/0.25),inset_0_6px_12px_rgb(0_0_0/0.18)] sm:p-6',
+          'relative overflow-hidden rounded-[1.25rem] p-5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)] sm:p-7',
           tone === 'gb' ? 'bg-lcd-200 text-lcd-900' : 'bg-gbc-50 text-gbc-deep',
           scanlines && 'scanlines',
           screenClassName,
         )}
       >
-        {tone === 'gbc' ? (
-          <span aria-hidden className="absolute inset-x-0 top-0 flex h-1">
-            <span className="flex-1 bg-[#d6455a]" />
-            <span className="flex-1 bg-[#f2b134]" />
-            <span className="flex-1 bg-[#4caf68]" />
-            <span className="flex-1 bg-[#3f7fd0]" />
-            <span className="flex-1 bg-gbc" />
-          </span>
-        ) : null}
+        {/* screen glow */}
+        <span
+          aria-hidden
+          className={cn(
+            'pointer-events-none absolute -top-24 -left-16 size-72 rounded-full blur-3xl',
+            tone === 'gb' ? 'bg-[rgb(163_230_53/0.14)]' : 'bg-[rgb(139_92_246/0.22)]',
+          )}
+        />
+        <span
+          aria-hidden
+          className={cn(
+            'pointer-events-none absolute -right-20 -bottom-24 size-72 rounded-full blur-3xl',
+            tone === 'gb' ? 'bg-[rgb(34_211_238/0.08)]' : 'bg-[rgb(34_211_238/0.12)]',
+          )}
+        />
         <div className="relative z-[2]">{children}</div>
       </div>
     </Tag>

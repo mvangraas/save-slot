@@ -26,7 +26,7 @@ export function CartridgeShelf({
     <ul
       aria-label={label}
       className={cn(
-        'grid grid-cols-3 rounded-sm bg-surface-2 px-2 pt-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8',
+        'grid grid-cols-3 rounded-xl bg-surface-2 px-2 pt-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8',
         className,
       )}
     >

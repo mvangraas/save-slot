@@ -48,7 +48,7 @@ async function OrderBody({ params, searchParams }: PageProps<'/shop/order/[numbe
     <div className="space-y-8">
       {paid ? <ClearCart /> : null}
       <LcdPanel as="section" aria-labelledby="order-title" screenClassName="text-center">
-        <h1 id="order-title" className="font-pixel text-base leading-relaxed">
+        <h1 id="order-title" className="font-heading text-xl leading-tight">
           {paid ? 'ORDER CONFIRMED' : failed ? 'PAYMENT NOT COMPLETED' : 'WAITING FOR PAYMENT'}
         </h1>
         <p className="mt-3 text-sm">
@@ -75,7 +75,10 @@ async function OrderBody({ params, searchParams }: PageProps<'/shop/order/[numbe
         ) : null}
       </LcdPanel>
 
-      <section aria-labelledby="summary-title" className="space-y-3 bg-surface p-5">
+      <section
+        aria-labelledby="summary-title"
+        className="space-y-3 rounded-2xl border border-glass-border bg-surface p-5"
+      >
         <h2 id="summary-title" className="font-display text-sm uppercase">
           Status: {orderStatusLabel[order.status]}
         </h2>

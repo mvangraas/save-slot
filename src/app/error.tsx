@@ -15,7 +15,7 @@ export default function Error({
       <ErrorState
         message={
           <>
-            <p className="font-pixel text-xs leading-relaxed">ERROR 500</p>
+            <p className="font-heading text-sm leading-tight">ERROR 500</p>
             <p className="mt-2">Something went wrong while loading this screen.</p>
             {error.digest ? (
               <p className="mt-2 font-mono text-xs">Error code: {error.digest}</p>

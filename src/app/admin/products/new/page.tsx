@@ -18,7 +18,7 @@ async function Body() {
   const categories = await getShopStore().listCategories()
   return (
     <div className="space-y-6">
-      <h1 className="font-pixel text-lg">NEW PRODUCT</h1>
+      <h1 className="font-heading text-2xl leading-tight">NEW PRODUCT</h1>
       <p className="text-sm text-fg-muted">
         New products start hidden. Add photos after saving, then tick “Visible in the shop”.
       </p>

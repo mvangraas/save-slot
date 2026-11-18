@@ -12,7 +12,7 @@ export default function CheckoutPage() {
   const availability = checkoutAvailability(cfg)
   return (
     <div className="space-y-8">
-      <h1 className="font-pixel text-lg leading-relaxed sm:text-xl">CHECKOUT</h1>
+      <h1 className="font-heading text-2xl leading-tight sm:text-4xl">CHECKOUT</h1>
       {availability.open && cfg.business && cfg.shippingCents !== null ? (
         <CheckoutForm
           shippingCents={cfg.shippingCents}
@@ -22,7 +22,7 @@ export default function CheckoutPage() {
         />
       ) : (
         <LcdPanel as="section" aria-labelledby="closed-title" screenClassName="text-center">
-          <h2 id="closed-title" className="font-pixel text-sm leading-relaxed">
+          <h2 id="closed-title" className="font-heading text-lg leading-tight">
             ORDERING OPENS SOON
           </h2>
           <p className="mt-3 text-sm">

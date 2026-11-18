@@ -8,7 +8,7 @@ export default function AccountDeletedPage() {
   return (
     <div className="mx-auto max-w-xl py-8">
       <LcdPanel as="section" aria-labelledby="deleted-title" screenClassName="text-center">
-        <h1 id="deleted-title" className="font-pixel text-base leading-relaxed">
+        <h1 id="deleted-title" className="font-heading text-xl leading-tight">
           SAVE FILE ERASED
         </h1>
         <p className="mt-3 text-sm">

@@ -33,7 +33,7 @@ const groove: Record<CartCompat, string> = {
 }
 
 const label: Record<CartCompat, string> = {
-  gb: 'bg-[linear-gradient(180deg,var(--color-lcd-50),var(--color-lcd-400))] text-lcd-900',
+  gb: 'bg-[linear-gradient(180deg,#ecfccb,#a3e635)] text-[#1a2e05]',
   gbc_dual: 'bg-[linear-gradient(180deg,var(--color-gbc-50),var(--color-gbc-soft))] text-gbc-deep',
   gbc_only: 'bg-[linear-gradient(180deg,var(--color-gbc-50),var(--color-gbc-soft))] text-gbc-deep',
 }
@@ -90,7 +90,7 @@ export function CartridgeCard({
       {/* label */}
       <div
         className={cn(
-          '@container relative flex flex-1 flex-col justify-between rounded-[3px] p-[8%] shadow-[inset_0_0_0_2px_rgb(0_0_0/0.15)]',
+          '@container relative flex flex-1 flex-col justify-between rounded-md p-[8%] shadow-[inset_0_0_0_2px_rgb(0_0_0/0.15)]',
           label[compat],
         )}
       >
@@ -129,8 +129,9 @@ export function CartridgeCard({
   const a11yLabel = `${title}, ${compatLabel[compat]}${year ? `, ${year}` : ''}${owned ? ', owned' : ''}${wishlisted ? ', on wishlist' : ''}`
 
   const wrapperClass = cn(
-    'group block shrink-0 drop-shadow-[0_3px_0_rgb(0_0_0/0.35)] transition-transform duration-100 ease-out',
-    href && 'hover:-translate-y-1 focus-visible:-translate-y-1',
+    'group block shrink-0 drop-shadow-[0_10px_18px_rgb(0_0_0/0.45)] transition-[transform,filter] duration-300 ease-out',
+    href &&
+      'hover:-translate-y-1.5 hover:drop-shadow-[0_16px_24px_rgb(139_92_246/0.4)] focus-visible:-translate-y-1.5',
     widths[size],
     className,
   )
@@ -155,7 +156,7 @@ export function CartridgeCardSkeleton({
 }: Pick<CartridgeCardProps, 'size' | 'className'>) {
   return (
     <div aria-hidden className={cn('shrink-0', widths[size], className)}>
-      <div className="aspect-[57/65] animate-pulse bg-surface-2 cart-shape" />
+      <div className="skeleton aspect-[57/65] cart-shape" />
     </div>
   )
 }

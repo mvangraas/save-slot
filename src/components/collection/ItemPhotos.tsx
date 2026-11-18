@@ -35,7 +35,7 @@ export function ItemPhotos({ item, returnTo }: { item: CollectionItem; returnTo:
                 <input type="hidden" name="returnTo" value={returnTo} />
                 <button
                   type="submit"
-                  className="grid size-8 place-items-center bg-shell-950/80 font-pixel text-[0.625rem] text-white"
+                  className="grid size-8 place-items-center bg-shell-950/80 font-heading text-xs leading-tight text-white"
                   aria-label={`Delete photo ${i + 1}`}
                 >
                   ✕

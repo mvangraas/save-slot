@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test'
 
 test('home shows the hero, both platforms and the disclaimer', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('YOUR GAME BOY')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Your Game Boy collection')
   await expect(page.getByText('Rediscover the games that started it all.')).toBeVisible()
-  await expect(page.getByRole('link', { name: /GAME BOY COLOR/ })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: /^Game Boy Color/ })).toBeVisible()
   await expect(
     page.getByText(/not affiliated with, endorsed or sponsored by Nintendo/),
   ).toBeVisible()
@@ -21,7 +21,11 @@ test('theme toggle switches and persists', async ({ page }) => {
   await page.goto('/')
   const html = page.locator('html')
   const before = await html.getAttribute('data-theme')
-  await page.getByRole('button', { name: 'Light mode' }).click()
+  const toggle = page.getByRole('button', { name: 'Light mode' })
+  // On phones the toggle lives in the menu sheet.
+  if (!(await toggle.first().isVisible()))
+    await page.getByRole('button', { name: 'Open menu' }).click()
+  await toggle.first().click()
   const after = before === 'light' ? 'dark' : 'light'
   await expect(html).toHaveAttribute('data-theme', after)
   await page.reload()

@@ -47,7 +47,7 @@ export function CheckoutForm({ shippingCents, freeShippingFromCents, vatNote, se
         value={JSON.stringify(rows.map((r) => ({ productId: r.product.id, quantity: r.quantity })))}
       />
       <div className="space-y-6">
-        <fieldset className="space-y-4 bg-surface p-5">
+        <fieldset className="space-y-4 rounded-2xl border border-glass-border bg-surface p-5">
           <legend className="font-display text-sm uppercase">Your details</legend>
           <TextField label="Full name" name="name" autoComplete="name" required error={e.name} />
           <TextField
@@ -68,7 +68,7 @@ export function CheckoutForm({ shippingCents, freeShippingFromCents, vatNote, se
             error={e.phone}
           />
         </fieldset>
-        <fieldset className="grid gap-4 bg-surface p-5 sm:grid-cols-[2fr_1fr]">
+        <fieldset className="grid gap-4 rounded-2xl border border-glass-border bg-surface p-5 sm:grid-cols-[2fr_1fr]">
           <legend className="font-display text-sm uppercase">Delivery address</legend>
           <TextField
             label="Street"
@@ -109,7 +109,10 @@ export function CheckoutForm({ shippingCents, freeShippingFromCents, vatNote, se
         </fieldset>
       </div>
 
-      <aside aria-label="Order summary" className="h-fit space-y-4 bg-surface p-5">
+      <aside
+        aria-label="Order summary"
+        className="h-fit space-y-4 rounded-2xl border border-glass-border bg-surface p-5"
+      >
         <h2 className="font-display text-sm uppercase">Order summary</h2>
         <ul className="space-y-2 text-sm">
           {rows.map((r) => (
@@ -157,17 +160,17 @@ export function CheckoutForm({ shippingCents, freeShippingFromCents, vatNote, se
           </span>
         </label>
         {e.acceptTerms ? (
-          <p id="terms-error" role="alert" className="text-sm text-[#ff8a85]">
+          <p id="terms-error" role="alert" className="text-sm text-danger">
             {e.acceptTerms}
           </p>
         ) : null}
         {e.cart ? (
-          <p role="alert" className="text-sm text-[#ff8a85]">
+          <p role="alert" className="text-sm text-danger">
             {e.cart}
           </p>
         ) : null}
         {overStock ? (
-          <p role="alert" className="text-sm text-[#ff8a85]">
+          <p role="alert" className="text-sm text-danger">
             Some items exceed the stock.{' '}
             <Link href="/shop/cart" className="underline">
               Update your cart

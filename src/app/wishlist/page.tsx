@@ -26,7 +26,7 @@ export default function WishlistPage({ searchParams }: PageProps<'/wishlist'>) {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="font-pixel text-lg leading-relaxed sm:text-xl">WISHLIST</h1>
+        <h1 className="font-heading text-2xl leading-tight sm:text-4xl">WISHLIST</h1>
         <p className="mt-2 text-fg-muted">
           Your grails, with a max price and a nudge when the estimate drops below it.
         </p>
@@ -95,7 +95,7 @@ async function WishlistBody({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-pixel text-xs" aria-live="polite">
+        <p className="font-heading text-sm leading-tight" aria-live="polite">
           {rows.length} {rows.length === 1 ? 'WISH' : 'WISHES'}
           {rows.some((r) => r.bargain)
             ? ` · ${rows.filter((r) => r.bargain).length} BELOW MAX`
@@ -109,7 +109,9 @@ async function WishlistBody({
               aria-current={sort === s ? 'true' : undefined}
               className={cn(
                 'inline-flex min-h-11 items-center px-3 font-display text-xs uppercase',
-                sort === s ? 'bg-lcd-200 text-lcd-900' : 'bg-surface-2 text-fg-muted hover:text-fg',
+                sort === s
+                  ? 'bg-linear-120 from-[#7c3aed] to-[#2563eb] text-white shadow-[0_8px_24px_-10px_rgb(124_58_237/0.8)]'
+                  : 'bg-surface-2 text-fg-muted hover:text-fg',
               )}
             >
               {label}

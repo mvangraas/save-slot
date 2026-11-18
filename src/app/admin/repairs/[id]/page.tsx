@@ -27,9 +27,12 @@ async function Body({ params }: PageProps<'/admin/repairs/[id]'>) {
   const notes = await store.listRepairNotes(r.id)
   return (
     <div className="space-y-6">
-      <h1 className="font-pixel text-lg">REPAIR {r.number}</h1>
+      <h1 className="font-heading text-2xl leading-tight">REPAIR {r.number}</h1>
       <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="req" className="space-y-1 bg-surface p-5 text-sm">
+        <section
+          aria-labelledby="req"
+          className="space-y-1 rounded-2xl border border-glass-border bg-surface p-5 text-sm"
+        >
           <h2 id="req" className="font-display text-sm uppercase">
             Request
           </h2>
@@ -51,7 +54,10 @@ async function Body({ params }: PageProps<'/admin/repairs/[id]'>) {
             <EstimateText estimate={r.estimate} />
           </p>
         </section>
-        <section aria-labelledby="cust" className="space-y-1 bg-surface p-5 text-sm">
+        <section
+          aria-labelledby="cust"
+          className="space-y-1 rounded-2xl border border-glass-border bg-surface p-5 text-sm"
+        >
           <h2 id="cust" className="font-display text-sm uppercase">
             Customer
           </h2>
@@ -96,21 +102,27 @@ async function Body({ params }: PageProps<'/admin/repairs/[id]'>) {
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="status" className="space-y-3 bg-surface p-5">
+        <section
+          aria-labelledby="status"
+          className="space-y-3 rounded-2xl border border-glass-border bg-surface p-5"
+        >
           <h2 id="status" className="font-display text-sm uppercase">
             Status
           </h2>
           <RepairStatusForm id={r.id} status={r.status} />
           <FinalPriceForm id={r.id} cents={r.finalPriceCents} />
         </section>
-        <section aria-labelledby="notes" className="space-y-3 bg-surface p-5">
+        <section
+          aria-labelledby="notes"
+          className="space-y-3 rounded-2xl border border-glass-border bg-surface p-5"
+        >
           <h2 id="notes" className="font-display text-sm uppercase">
             Internal notes
           </h2>
           <NoteForm id={r.id} />
           <ul className="space-y-2">
             {notes.map((n) => (
-              <li key={n.id} className="bg-surface-2 p-3 text-sm">
+              <li key={n.id} className="rounded-xl bg-surface-2 p-3 text-sm">
                 <p className="text-xs text-fg-muted">
                   {n.author} · {formatDate(n.createdAt)}
                 </p>

@@ -6,7 +6,7 @@ export function NewsList({ items, compact = false }: { items: NewsItem[]; compac
   return (
     <ul className={compact ? 'grid gap-3 sm:grid-cols-3' : 'space-y-3'}>
       {items.map((item) => (
-        <li key={item.id} className="rounded-sm bg-surface p-4">
+        <li key={item.id} className="rounded-xl bg-surface p-4">
           <article className="space-y-2">
             <p className="font-display text-xs text-fg-muted uppercase">
               {item.source.name}

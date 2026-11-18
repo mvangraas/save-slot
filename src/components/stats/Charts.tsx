@@ -17,7 +17,7 @@ export function ChartFrame({
   children: ReactNode
 }) {
   return (
-    <section aria-labelledby={id} className="space-y-4 rounded-sm bg-surface p-5">
+    <section aria-labelledby={id} className="space-y-4 rounded-xl bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id={id} className="font-display text-sm uppercase">
           {title}

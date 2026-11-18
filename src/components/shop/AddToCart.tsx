@@ -25,7 +25,7 @@ export function AddToCart({ productId, stock }: { productId: string; stock: numb
             value={Math.min(qty, Math.max(1, max))}
             onChange={(e) => setQty(Number(e.target.value))}
             disabled={max === 0}
-            className="min-h-11 border-2 border-line bg-surface px-3 text-base"
+            className="min-h-11 rounded-2xl border border-glass-border border-line bg-surface px-3 text-base"
           >
             {Array.from({ length: Math.max(1, max) }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>

@@ -29,14 +29,14 @@ export async function PlatformHub({
       <LcdPanel tone={platform} as="section" aria-labelledby="hub-title">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 id="hub-title" className="font-pixel text-lg leading-relaxed sm:text-2xl">
+            <h1 id="hub-title" className="font-heading text-2xl leading-tight sm:text-4xl">
               {copy[platform].title}
             </h1>
             <p className="mt-2 max-w-xl">{copy[platform].text}</p>
           </div>
           <PlatformBadge platform={platform} size="md" />
         </div>
-        <p className="mt-4 font-pixel text-xs">
+        <p className="mt-4 font-heading text-sm leading-tight">
           {facets.platformCounts[platform]} GAMES IN THE ARCHIVE
         </p>
       </LcdPanel>

@@ -93,7 +93,7 @@ async function ProductBody({ params }: { params: PageProps<'/shop/[slug]'>['para
               <h2 id="spec-title" className="font-display text-sm uppercase">
                 Specifications
               </h2>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 bg-surface p-4 text-sm">
+              <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 rounded-2xl border border-glass-border bg-surface p-4 text-sm">
                 {p.specs.map((s) => (
                   <div key={s.label} className="contents">
                     <dt className="text-fg-muted">{s.label}</dt>

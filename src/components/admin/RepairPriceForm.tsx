@@ -72,7 +72,7 @@ export function RepairPriceForm({
         {pending ? 'Saving…' : state.ok ? 'Saved ✓' : 'Save'}
       </button>
       {err ? (
-        <p role="alert" className="col-span-2 text-xs text-[#ff8a85]">
+        <p role="alert" className="col-span-2 text-xs text-danger">
           {err}
         </p>
       ) : null}

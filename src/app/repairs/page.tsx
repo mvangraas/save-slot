@@ -26,7 +26,7 @@ export default function RepairsPage() {
   return (
     <div className="space-y-10">
       <LcdPanel as="section" aria-labelledby="repairs-title">
-        <h1 id="repairs-title" className="font-pixel text-base leading-relaxed sm:text-lg">
+        <h1 id="repairs-title" className="font-heading text-xl leading-tight sm:text-2xl">
           REPAIR SERVICE
         </h1>
         <p className="mt-3 max-w-prose text-sm">
@@ -59,7 +59,10 @@ export default function RepairsPage() {
         <p className="mt-3 text-sm">Statuses you will see:</p>
         <ul className="mt-1 flex flex-wrap gap-2 text-xs">
           {REPAIR_STATUSES.map((s) => (
-            <li key={s} className="bg-surface px-2 py-1 font-display text-fg uppercase">
+            <li
+              key={s}
+              className="rounded-2xl border border-glass-border bg-surface px-2 py-1 font-display text-fg uppercase"
+            >
               {repairStatusLabel[s]}
             </li>
           ))}
@@ -88,7 +91,10 @@ async function RepairCatalogSection({ open }: { open: boolean }) {
       <ManualSection number={1} title="What we repair" id="services">
         <ul className="grid gap-3 sm:grid-cols-2">
           {catalog.issues.map((i) => (
-            <li key={i.id} className="bg-surface p-4 text-fg">
+            <li
+              key={i.id}
+              className="rounded-2xl border border-glass-border bg-surface p-4 text-fg"
+            >
               <h3 className="font-display text-sm uppercase">{i.name}</h3>
               <p className="mt-1 text-sm text-fg-muted">{i.description}</p>
             </li>
@@ -106,7 +112,7 @@ async function RepairCatalogSection({ open }: { open: boolean }) {
               the device. Indications are not quotes; the final price is confirmed before repair.
             </caption>
             <thead>
-              <tr className="border-b border-ink/40 font-display text-xs uppercase">
+              <tr className="border-b border-line font-display text-xs uppercase">
                 <th scope="col" className="py-1.5 pr-3">
                   Problem
                 </th>
@@ -119,7 +125,7 @@ async function RepairCatalogSection({ open }: { open: boolean }) {
             </thead>
             <tbody>
               {catalog.issues.map((i) => (
-                <tr key={i.id} className="border-b border-ink/15 last:border-0">
+                <tr key={i.id} className="border-b border-line last:border-0">
                   <th scope="row" className="py-1.5 pr-3 font-normal">
                     {i.name}
                   </th>
@@ -129,7 +135,7 @@ async function RepairCatalogSection({ open }: { open: boolean }) {
                     return (
                       <td key={d.id} className="py-1.5 pr-3">
                         {price ?? 'On request'}
-                        {days ? <span className="block text-xs text-[#45454c]">{days}</span> : null}
+                        {days ? <span className="block text-xs text-fg-muted">{days}</span> : null}
                       </td>
                     )
                   })}

@@ -30,7 +30,7 @@ async function Body({ params }: PageProps<'/admin/products/[id]'>) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-pixel text-lg">EDIT PRODUCT</h1>
+        <h1 className="font-heading text-2xl leading-tight">EDIT PRODUCT</h1>
         {product.active ? (
           <Link href={`/shop/${product.slug}`} className="text-sm underline">
             View in shop →

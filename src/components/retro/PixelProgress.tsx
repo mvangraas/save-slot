@@ -6,19 +6,19 @@ type Props = {
   max: number
   label: string
   tone?: Platform
+  /** @deprecated kept for API compatibility */
   blocks?: number
   className?: string
 }
 
-/** Blocks that fill up like a 1990s loading bar. Exposes a real progressbar to assistive tech. */
-export function PixelProgress({ value, max, label, tone = 'gb', blocks = 20, className }: Props) {
+/** Slim neon progress bar. Exposes a real progressbar to assistive tech. */
+export function PixelProgress({ value, max, label, tone = 'gb', className }: Props) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0
-  const filled = Math.round((pct / 100) * blocks)
   return (
-    <div className={cn('space-y-1.5', className)}>
+    <div className={cn('space-y-2', className)}>
       <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="font-display uppercase">{label}</span>
-        <span className="font-mono">
+        <span className="font-display font-semibold">{label}</span>
+        <span className="font-mono text-fg-muted">
           {value}/{max} · {pct}%
         </span>
       </div>
@@ -29,17 +29,17 @@ export function PixelProgress({ value, max, label, tone = 'gb', blocks = 20, cla
         aria-valuemax={max}
         aria-valuenow={value}
         aria-valuetext={`${value} of ${max} (${pct}%)`}
-        className="flex gap-[3px] bg-shell-950 p-[3px]"
+        className="h-2.5 overflow-hidden rounded-full bg-fg/[0.08]"
       >
-        {Array.from({ length: blocks }, (_, i) => (
-          <span
-            key={i}
-            className={cn(
-              'h-3 flex-1',
-              i < filled ? (tone === 'gb' ? 'bg-lcd-200' : 'bg-gbc-soft') : 'bg-shell-800',
-            )}
-          />
-        ))}
+        <span
+          className={cn(
+            'block h-full rounded-full transition-[width] duration-700 ease-out',
+            tone === 'gb'
+              ? 'bg-linear-90 from-[#65a30d] to-[#a3e635] shadow-[0_0_14px_rgb(163_230_53/0.5)]'
+              : 'bg-linear-90 from-[#7c3aed] to-[#22d3ee] shadow-[0_0_14px_rgb(139_92_246/0.55)]',
+          )}
+          style={{ width: `${Math.max(pct, value > 0 ? 2 : 0)}%` }}
+        />
       </div>
     </div>
   )

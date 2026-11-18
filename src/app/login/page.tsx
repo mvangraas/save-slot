@@ -13,7 +13,7 @@ export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
     <div className="mx-auto max-w-md space-y-6">
       <LcdPanel bezelLabel="Player select" scanlines>
-        <h1 className="font-pixel text-base leading-relaxed sm:text-lg">PRESS START</h1>
+        <h1 className="font-heading text-xl leading-tight sm:text-2xl">PRESS START</h1>
         <p className="mt-2 text-sm">
           Sign in to keep your collection, wishlist and memories in one save file.
         </p>
@@ -43,7 +43,7 @@ async function LoginBody({ searchParams }: { searchParams: PageProps<'/login'>['
   }
 
   return (
-    <div className="rounded-sm bg-surface p-5 sm:p-6">
+    <div className="rounded-xl bg-surface p-5 sm:p-6">
       {params.error === 'link' ? (
         <p role="alert" className="mb-4 bg-sticker-red px-3 py-2 font-display text-sm text-white">
           That link has expired or was already used. Try again.

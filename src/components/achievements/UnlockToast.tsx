@@ -14,8 +14,7 @@ type Unlock = { code: string; name: string; icon: IconKey; platform: Platform | 
 const announced = new Set<string>()
 
 const tone = {
-  // Inverted for GB so the sticker stands out on the green toast.
-  gb: 'bg-lcd-900 text-lcd-200',
+  gb: 'bg-[#a3e635] text-[#1a2e05]',
   gbc: 'bg-gbc-soft text-gbc-deep',
   any: 'bg-sticker text-ink',
 }
@@ -51,27 +50,27 @@ export function UnlockToast({ unlocked, cookieName }: { unlocked: Unlock[]; cook
       {visible.map((u) => (
         <div
           key={u.code}
-          className="pointer-events-auto flex w-full max-w-sm animate-toast-in items-center gap-3 border-4 border-shell-950 bg-lcd-200 p-3 text-lcd-900 shadow-[4px_4px_0_0_rgb(0_0_0/0.45)]"
+          className="border-gradient pointer-events-auto flex w-full max-w-sm animate-toast-in items-center gap-3 rounded-2xl glass !bg-surface/95 p-3 text-fg shadow-[0_30px_60px_-20px_rgb(0_0_0/0.85),0_0_40px_-15px_rgb(139_92_246/0.7)]"
         >
           <span
             className={cn(
-              'grid size-12 shrink-0 animate-sticker-pop place-items-center notch-corners',
+              'grid size-12 shrink-0 animate-sticker-pop place-items-center rounded-xl',
               tone[u.platform ?? 'any'],
             )}
           >
             <PixelIcon icon={u.icon} className="size-7" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-pixel text-[0.625rem] leading-relaxed">ACHIEVEMENT UNLOCKED</p>
-            <p className="truncate font-display text-base uppercase">{u.name}</p>
-            <Link href="/achievements" className="text-xs underline">
+            <p className="text-gradient eyebrow">ACHIEVEMENT UNLOCKED</p>
+            <p className="truncate font-heading text-base">{u.name}</p>
+            <Link href="/achievements" className="text-xs text-fg-muted underline hover:text-fg">
               View sticker sheet
             </Link>
           </div>
           <button
             type="button"
             onClick={() => setQueue((q) => q.filter((x) => x.code !== u.code))}
-            className="grid size-11 shrink-0 place-items-center font-pixel text-xs"
+            className="grid size-11 shrink-0 place-items-center rounded-xl text-fg-muted transition-colors hover:bg-fg/[0.06] hover:text-fg"
             aria-label={`Dismiss ${u.name}`}
           >
             ✕

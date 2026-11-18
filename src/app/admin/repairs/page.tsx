@@ -28,17 +28,17 @@ async function Body({ searchParams }: PageProps<'/admin/repairs'>) {
   })
   return (
     <div className="space-y-6">
-      <h1 className="font-pixel text-lg">REPAIRS</h1>
+      <h1 className="font-heading text-2xl leading-tight">REPAIRS</h1>
       <nav aria-label="Filter repairs" className="flex flex-wrap gap-1">
         <Link
           href="/admin/repairs"
-          className="bg-surface-2 px-3 py-2 font-display text-xs uppercase"
+          className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase"
         >
           All
         </Link>
         <Link
           href="/admin/repairs?open=1"
-          className="bg-surface-2 px-3 py-2 font-display text-xs uppercase"
+          className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase"
         >
           Open
         </Link>
@@ -47,7 +47,7 @@ async function Body({ searchParams }: PageProps<'/admin/repairs'>) {
             key={s}
             href={`/admin/repairs?status=${s}`}
             aria-current={status.success && status.data === s ? 'page' : undefined}
-            className="bg-surface-2 px-3 py-2 font-display text-xs uppercase aria-[current=page]:bg-lcd-200 aria-[current=page]:text-lcd-900"
+            className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase aria-[current=page]:bg-linear-120 aria-[current=page]:from-[#7c3aed] aria-[current=page]:to-[#2563eb] aria-[current=page]:text-white"
           >
             {repairStatusLabel[s]}
           </Link>

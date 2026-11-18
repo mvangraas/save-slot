@@ -7,36 +7,45 @@
 /* Raw palette                                                         */
 /* ------------------------------------------------------------------ */
 @theme {
-  /* LCD (DMG palette) */
-  --color-lcd-900: #0f380f;
-  --color-lcd-700: #306230;
-  --color-lcd-400: #8bac0f;
-  --color-lcd-200: #9bbc0f;
-  --color-lcd-50: #e0f0c0;
+  /* "lcd" = the interactive accent (neon cyan). Inside an LcdPanel the same names are
+     remapped to a phosphor-green screen, see [data-tone] below. */
+  --color-lcd-900: #04161c;
+  --color-lcd-700: #0e7490;
+  --color-lcd-400: #22d3ee;
+  --color-lcd-200: #67e8f9;
+  --color-lcd-50: #cffafe;
 
-  /* Handheld shell */
-  --color-shell-950: #141416;
-  --color-shell-900: #1e1e22;
-  --color-shell-800: #2b2b30;
-  --color-shell-600: #4a4a52;
-  --color-shell-300: #a9a9b2;
-  --color-shell-100: #dcdcd6;
+  /* Neutrals ("shell") — near-black with a hint of blue */
+  --color-shell-950: #07070c;
+  --color-shell-900: #0e0e16;
+  --color-shell-800: #161620;
+  --color-shell-600: #2c2c3c;
+  --color-shell-300: #a6a6bb;
+  --color-shell-100: #e6e6ee;
 
-  /* Platform accents */
-  --color-gb: #8bac0f;
-  --color-gbc: #8e44ad;
-  --color-gbc-soft: #c39bd3;
-  --color-gbc-deep: #4a1d63;
-  --color-gbc-50: #efe3f5;
+  /* Neon accents */
+  --color-neon-violet: #8b5cf6;
+  --color-neon-violet-soft: #c4b5fd;
+  --color-neon-blue: #3b82f6;
+  --color-neon-blue-soft: #93c5fd;
+  --color-neon-cyan: #22d3ee;
+  --color-neon-pink: #e879f9;
 
-  /* Manual paper */
-  --color-paper: #f4efe1;
-  --color-ink: #1b1b1b;
+  /* Platform accents (GB keeps its green, GBC is the violet) */
+  --color-gb: #84cc16;
+  --color-gbc: #8b5cf6;
+  --color-gbc-soft: #c4b5fd;
+  --color-gbc-deep: #2e1065;
+  --color-gbc-50: #ede9fe;
+
+  /* Light "label" surface and dark ink for text on bright fills */
+  --color-paper: #ececf3;
+  --color-ink: #0a0a12;
 
   /* Signals */
-  --color-power: #e5322d;
-  --color-sticker: #ffd23f;
-  --color-sticker-red: #c0211c; /* darker than the LED so white text passes AA */
+  --color-power: #f43f5e;
+  --color-sticker: #c4b5fd;
+  --color-sticker-red: #be123c; /* white text passes AA */
 
   /* Cartridge plastics */
   --color-cart-grey: #b8b8b2;
@@ -44,17 +53,24 @@
   --color-cart-black: #2a2a2f;
   --color-cart-black-dark: #18181b;
 
+  /* Pixel font only for brand accents; headings use the display grotesk. */
   --font-pixel: var(--font-press-start), ui-monospace, monospace;
-  --font-display: var(--font-silkscreen), ui-monospace, monospace;
-  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-heading: var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   --animate-blink: blink 1s steps(1, end) infinite;
-  --animate-led-on: led-on 600ms steps(3, end) both;
-  --animate-pixel-in: pixel-in 300ms steps(4, end) both;
-  --animate-sticker-pop: sticker-pop 480ms steps(6, end) both;
-  --animate-toast-in: toast-in 320ms steps(4, end) both;
-  --animate-press: press 120ms steps(2, end);
+  --animate-led-on: led-on 600ms ease-out both;
+  --animate-pixel-in: pixel-in 500ms var(--ease-out-expo) both;
+  --animate-sticker-pop: sticker-pop 520ms var(--ease-out-expo) both;
+  --animate-toast-in: toast-in 420ms var(--ease-out-expo) both;
+  --animate-press: press 120ms ease-out;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
 
   @keyframes blink {
     50% {
@@ -76,7 +92,7 @@
       opacity: 0;
     }
     60% {
-      transform: scale(1.15) rotate(4deg);
+      transform: scale(1.1) rotate(3deg);
       opacity: 1;
     }
     100% {
@@ -100,49 +116,96 @@
   @keyframes pixel-in {
     0% {
       opacity: 0;
-      transform: translateY(4px);
+      transform: translateY(10px);
     }
     100% {
       opacity: 1;
       transform: none;
     }
   }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--float-rotate, 0deg));
+    }
+    50% {
+      transform: translateY(-10px) rotate(var(--float-rotate, 0deg));
+    }
+  }
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(34 211 238 / 0.55);
+    }
+    50% {
+      box-shadow: 0 0 0 6px rgb(34 211 238 / 0);
+    }
+  }
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ */
-/* Semantic tokens (switch per theme)                                  */
+/* Semantic tokens (switch per theme). Dark is the default.            */
 /* ------------------------------------------------------------------ */
 :root,
 [data-theme='dark'] {
   --bg: var(--color-shell-950);
   --surface: var(--color-shell-900);
   --surface-2: var(--color-shell-800);
-  --border: var(--color-shell-600);
-  --text: #ececea;
+  --border: #262636;
+  --text: #ededf3;
   --text-muted: var(--color-shell-300);
-  --accent-gb-text: var(--color-lcd-200);
-  --accent-gbc-text: var(--color-gbc-soft);
-  --focus: var(--color-sticker);
-  --texture-dot: rgb(255 255 255 / 0.025);
-  /* chart series (validated with the dataviz palette checker against --surface) */
-  --chart-gb: #7d9c0c;
-  --chart-gbc: #a569bd;
+  --accent-gb-text: #a3e635;
+  --accent-gbc-text: var(--color-neon-violet-soft);
+  --focus: var(--color-neon-cyan);
+  --danger: #fda4af;
+  --success: #86efac;
+  --glow-1: rgb(139 92 246 / 0.22);
+  --glow-2: rgb(59 130 246 / 0.16);
+  --glow-3: rgb(34 211 238 / 0.12);
+  --grid-line: rgb(255 255 255 / 0.035);
+  --glass: rgb(14 14 22 / 0.62);
+  --glass-border: rgb(255 255 255 / 0.07);
+  --highlight: rgb(255 255 255 / 0.06);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 20px 50px -30px rgb(0 0 0 / 0.9);
+  /* chart series (checked against --surface) */
+  --chart-gb: #84cc16;
+  --chart-gbc: #a78bfa;
   color-scheme: dark;
 }
 
 [data-theme='light'] {
-  --bg: var(--color-shell-100);
-  --surface: var(--color-paper);
-  --surface-2: #e9e3d1;
-  --border: #8c8c86;
+  /* the cyan accent darkens so it works as text on white and under white text */
+  --color-lcd-900: #ffffff;
+  --color-lcd-700: #155e75;
+  --color-lcd-400: #0891b2;
+  --color-lcd-200: #0e7490;
+  --color-lcd-50: #ecfeff;
+  --bg: #f5f5f9;
+  --surface: #ffffff;
+  --surface-2: #ececf3;
+  --border: #d4d4e0;
   --text: var(--color-ink);
-  --text-muted: #45454c;
-  --accent-gb-text: var(--color-lcd-700);
-  --accent-gbc-text: #6c3483;
-  --focus: var(--color-lcd-900);
-  --texture-dot: rgb(0 0 0 / 0.035);
-  --chart-gb: #5c7a0a;
-  --chart-gbc: #8e44ad;
+  --text-muted: #4a4a5c;
+  --accent-gb-text: #3f6212;
+  --accent-gbc-text: #6d28d9;
+  --focus: #6d28d9;
+  --danger: #be123c;
+  --success: #15803d;
+  --glow-1: rgb(139 92 246 / 0.14);
+  --glow-2: rgb(59 130 246 / 0.1);
+  --glow-3: rgb(34 211 238 / 0.08);
+  --grid-line: rgb(10 10 18 / 0.04);
+  --glass: rgb(255 255 255 / 0.72);
+  --glass-border: rgb(10 10 18 / 0.08);
+  --highlight: rgb(255 255 255 / 0.8);
+  --shadow-card: 0 1px 2px 0 rgb(10 10 18 / 0.04), 0 16px 40px -28px rgb(10 10 18 / 0.35);
+  --chart-gb: #4d7c0f;
+  --chart-gbc: #7c3aed;
   color-scheme: light;
 }
 
@@ -158,6 +221,27 @@
   --color-focus: var(--focus);
   --color-chart-gb: var(--chart-gb);
   --color-chart-gbc: var(--chart-gbc);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-glass: var(--glass);
+  --color-glass-border: var(--glass-border);
+}
+
+/* ------------------------------------------------------------------ */
+/* LCD screens: a dark display with phosphor text, tinted per platform */
+/* ------------------------------------------------------------------ */
+[data-tone='gb'] {
+  --color-lcd-200: #0a130c; /* screen */
+  --color-lcd-900: #e4f8c8; /* text */
+  --color-lcd-700: #a3e635; /* accent text */
+  --color-lcd-400: #24401a; /* dim fills */
+  --color-lcd-50: #15241a; /* raised fills */
+}
+[data-tone='gbc'] {
+  --color-gbc-50: #120b20; /* screen */
+  --color-gbc-deep: #efe7ff; /* text */
+  --color-gbc-soft: #3a2466;
+  --color-gbc: #a78bfa;
 }
 
 /* ------------------------------------------------------------------ */
@@ -168,54 +252,182 @@
     -webkit-text-size-adjust: 100%;
     /* keep focused/scrolled-to elements clear of the sticky header and mobile bottom nav */
     scroll-padding-top: 6rem;
-    scroll-padding-bottom: 5rem;
+    scroll-padding-bottom: 6rem;
+    background-color: var(--bg);
   }
   @media (min-width: 64rem) {
     html {
       scroll-padding-bottom: 1rem;
     }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-effects='reduced']) {
+      scroll-behavior: smooth;
+    }
+  }
 
   body {
+    position: relative;
     background-color: var(--bg);
-    /* very subtle moulded-plastic texture */
-    background-image: radial-gradient(var(--texture-dot) 1px, transparent 1px);
-    background-size: 4px 4px;
+    background-image:
+      radial-gradient(60rem 40rem at 10% -10%, var(--glow-1), transparent 60%),
+      radial-gradient(50rem 35rem at 95% 0%, var(--glow-2), transparent 60%),
+      radial-gradient(40rem 30rem at 50% 110%, var(--glow-3), transparent 60%);
+    background-attachment: fixed;
     color: var(--text);
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.6;
+    font-feature-settings: 'cv11', 'ss01';
+    overflow-x: clip;
+  }
+
+  /* Faint grid, fading out towards the bottom. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* fieldsets otherwise refuse to shrink below their content (tables, long labels) */
+  fieldset {
+    min-inline-size: 0;
   }
 
   :focus-visible {
-    outline: 3px solid var(--focus);
+    outline: 2px solid var(--focus);
     outline-offset: 3px;
+    border-radius: 6px;
   }
 
   ::selection {
-    background: var(--color-lcd-200);
-    color: var(--color-lcd-900);
+    background: rgb(139 92 246 / 0.45);
+    color: #fff;
   }
 
   img.pixelated,
   .pixelated img {
     image-rendering: pixelated;
   }
+
+  /* Native form controls pick up the accent. */
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--color-neon-violet);
+  }
 }
 
 /* ------------------------------------------------------------------ */
-/* Retro utilities                                                     */
+/* Design-system utilities                                             */
 /* ------------------------------------------------------------------ */
 
-/* Stepped "pixel" border with notched corners, drawn with box-shadow so it
-   never affects layout. Colour comes from --pixel-border. */
-@utility pixel-border {
-  --pixel-border: var(--border);
-  box-shadow:
-    0 -4px 0 0 var(--pixel-border),
-    0 4px 0 0 var(--pixel-border),
-    -4px 0 0 0 var(--pixel-border),
-    4px 0 0 0 var(--pixel-border);
+/* Headings: tight grotesk. */
+@utility font-heading {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+/* Frosted glass panel. */
+@utility glass {
+  background-color: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* The standard content card. */
+@utility card {
+  border-radius: 1rem;
+  border: 1px solid var(--glass-border);
+  background-color: color-mix(in oklab, var(--surface) 88%, transparent);
+  box-shadow: var(--shadow-card);
+}
+
+/* Lift + neon edge on hover (use on links/cards). */
+@utility card-hover {
+  transition:
+    transform 300ms var(--ease-out-expo),
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+  &:hover {
+    transform: translateY(-3px);
+    border-color: rgb(139 92 246 / 0.45);
+    box-shadow:
+      var(--shadow-card),
+      0 0 0 1px rgb(139 92 246 / 0.15),
+      0 18px 50px -20px rgb(139 92 246 / 0.45);
+  }
+}
+
+/* Gradient text for key words. */
+@utility text-gradient {
+  background-image: linear-gradient(100deg, #a78bfa 0%, #60a5fa 45%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Gradient hairline border via mask (works on rounded elements). */
+@utility border-gradient {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      rgb(167 139 250 / 0.7),
+      rgb(59 130 246 / 0.25),
+      rgb(34 211 238 / 0.6)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* Small uppercase label above headings. */
+@utility eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Skeleton block with a soft shimmer. */
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background-color: var(--surface-2);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--highlight), transparent);
+    animation: var(--animate-shimmer);
+  }
 }
 
 /* Very subtle scanlines over LCD surfaces. */
@@ -229,13 +441,23 @@
     pointer-events: none;
     background: repeating-linear-gradient(
       to bottom,
-      rgb(0 0 0 / 0.06) 0,
-      rgb(0 0 0 / 0.06) 1px,
+      rgb(255 255 255 / 0.025) 0,
+      rgb(255 255 255 / 0.025) 1px,
       transparent 1px,
       transparent 3px
     );
     z-index: 1;
   }
+}
+
+/* Kept for the old "pixel" border look on a few retro elements. */
+@utility pixel-border {
+  --pixel-border: var(--border);
+  box-shadow:
+    0 -4px 0 0 var(--pixel-border),
+    0 4px 0 0 var(--pixel-border),
+    -4px 0 0 0 var(--pixel-border),
+    4px 0 0 0 var(--pixel-border);
 }
 
 /* Pixel sticker silhouette: stepped corners like an 8-bit sprite. */
@@ -269,6 +491,28 @@
   clip-path: polygon(0 0, calc(100% - 14%) 0, 100% 10%, 100% 100%, 0 100%);
 }
 
+/* Fade/slide sections in as they scroll into view. CSS only (no JS), and only where
+   scroll-driven animations are supported; elsewhere the content is simply there. */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Reduced effects: OS setting or the in-app toggle                    */
 /* ------------------------------------------------------------------ */
@@ -290,6 +534,7 @@
 [data-effects='reduced'] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
+  animation-timeline: auto !important;
   transition-duration: 0.01ms !important;
 }
 [data-effects='reduced'] .scanlines::after {

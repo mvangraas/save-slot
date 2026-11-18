@@ -13,7 +13,7 @@ export function ComingSoon({
 }) {
   return (
     <div className="space-y-6">
-      <h1 className="font-pixel text-lg leading-relaxed sm:text-xl">{title}</h1>
+      <h1 className="font-heading text-2xl leading-tight sm:text-4xl">{title}</h1>
       <EmptyState
         tone={tone}
         title="NO DATA ON THIS SAVE FILE… YET"

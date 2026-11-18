@@ -15,7 +15,7 @@ export function RepairLookup() {
     <div className="space-y-6">
       <form
         {...formProps}
-        className="grid gap-4 bg-surface p-5 sm:grid-cols-[1fr_2fr_auto]"
+        className="grid gap-4 rounded-2xl border border-glass-border bg-surface p-5 sm:grid-cols-[1fr_2fr_auto]"
         noValidate
       >
         <TextField

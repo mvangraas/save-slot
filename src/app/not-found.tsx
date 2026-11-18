@@ -7,7 +7,7 @@ export default function NotFound() {
       <ErrorState
         message={
           <>
-            <p className="font-pixel text-xs leading-relaxed">ERROR 404</p>
+            <p className="font-heading text-sm leading-tight">ERROR 404</p>
             <p className="mt-2">
               This cartridge isn&apos;t in the archive. Check the slot and try again.
             </p>

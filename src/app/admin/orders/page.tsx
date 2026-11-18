@@ -26,11 +26,11 @@ async function Body({ searchParams }: PageProps<'/admin/orders'>) {
   })
   return (
     <div className="space-y-6">
-      <h1 className="font-pixel text-lg">ORDERS</h1>
+      <h1 className="font-heading text-2xl leading-tight">ORDERS</h1>
       <nav aria-label="Filter orders" className="flex flex-wrap gap-1">
         <Link
           href="/admin/orders"
-          className="bg-surface-2 px-3 py-2 font-display text-xs uppercase"
+          className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase"
         >
           All
         </Link>
@@ -39,7 +39,7 @@ async function Body({ searchParams }: PageProps<'/admin/orders'>) {
             key={s}
             href={`/admin/orders?status=${s}`}
             aria-current={status.success && status.data === s ? 'page' : undefined}
-            className="bg-surface-2 px-3 py-2 font-display text-xs uppercase aria-[current=page]:bg-lcd-200 aria-[current=page]:text-lcd-900"
+            className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase aria-[current=page]:bg-linear-120 aria-[current=page]:from-[#7c3aed] aria-[current=page]:to-[#2563eb] aria-[current=page]:text-white"
           >
             {orderStatusLabel[s]}
           </Link>

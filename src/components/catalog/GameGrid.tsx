@@ -30,7 +30,7 @@ export function GameGridSkeleton({ count = 10 }: { count?: number }) {
     >
       {Array.from({ length: count }, (_, i) => (
         <li key={i}>
-          <div className="aspect-[57/65] w-full animate-pulse bg-surface-2 cart-shape" />
+          <div className="skeleton aspect-[57/65] w-full cart-shape" />
         </li>
       ))}
     </ul>

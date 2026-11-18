@@ -58,7 +58,8 @@ describe('PixelButton', () => {
     render(<PixelButton className="bg-power">Red</PixelButton>)
     const cls = screen.getByRole('button').className
     expect(cls).toContain('bg-power')
-    expect(cls).not.toContain('bg-lcd-200')
+    expect(cls).not.toContain('bg-linear-120')
+    expect(cls).not.toContain('from-')
   })
 })
 

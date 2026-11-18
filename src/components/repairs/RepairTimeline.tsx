@@ -24,13 +24,14 @@ export function RepairTimeline({
             key={s}
             aria-current={i === current ? 'step' : undefined}
             className={cn(
-              'flex items-center gap-2 p-2 font-display text-xs uppercase sm:flex-col sm:text-center',
-              i < current && 'bg-lcd-700 text-lcd-50',
-              i === current && 'bg-lcd-200 text-lcd-900',
+              'flex items-center gap-2 rounded-xl border border-glass-border p-2.5 text-xs font-medium sm:flex-col sm:text-center',
+              i < current && 'border-[#a3e635]/25 bg-[#a3e635]/10 text-gb-text',
+              i === current &&
+                'bg-linear-120 from-[#7c3aed] to-[#2563eb] text-white shadow-[0_8px_24px_-10px_rgb(124_58_237/0.8)]',
               i > current && 'bg-surface-2 text-fg-muted',
             )}
           >
-            <span aria-hidden className="font-pixel text-[0.625rem]">
+            <span aria-hidden className="font-heading text-xs leading-tight">
               {i < current ? '✓' : i + 1}
             </span>
             <span>
@@ -44,7 +45,7 @@ export function RepairTimeline({
       </ol>
       <ul className="space-y-2" aria-label="Updates">
         {[...events].reverse().map((e, i) => (
-          <li key={i} className="bg-surface p-3 text-sm">
+          <li key={i} className="rounded-2xl border border-glass-border bg-surface p-3 text-sm">
             <p className="font-display text-xs uppercase">
               {repairStatusLabel[e.status]} ·{' '}
               <time dateTime={e.createdAt}>{formatDate(e.createdAt)}</time>

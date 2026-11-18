@@ -38,7 +38,9 @@ export function AuthForms({
             onClick={() => setMode(m)}
             className={cn(
               'min-h-11 px-3 font-display text-sm uppercase',
-              mode === m ? 'bg-lcd-200 text-lcd-900' : 'bg-surface-2 text-fg-muted hover:text-fg',
+              mode === m
+                ? 'bg-linear-120 from-[#7c3aed] to-[#2563eb] text-white shadow-[0_8px_24px_-10px_rgb(124_58_237/0.8)]'
+                : 'bg-surface-2 text-fg-muted hover:text-fg',
             )}
           >
             {label}

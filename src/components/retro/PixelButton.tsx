@@ -7,24 +7,29 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'screen'
 type Size = 'sm' | 'md' | 'lg'
 
 const base =
-  'inline-flex items-center justify-center gap-2 font-display uppercase tracking-wide select-none ' +
-  'transition-[transform,box-shadow] duration-75 ease-out ' +
-  'active:translate-y-[2px] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50'
+  'relative inline-flex items-center justify-center gap-2 rounded-xl font-display font-semibold tracking-tight select-none ' +
+  'transition-[transform,box-shadow,background-color,border-color,filter] duration-200 ease-out ' +
+  'hover:-translate-y-px active:translate-y-0 active:scale-[0.98] ' +
+  'disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50'
 
 const variants: Record<Variant, string> = {
+  // All gradient stops keep white text above 4.5:1.
   primary:
-    'bg-lcd-200 text-lcd-900 shadow-[0_4px_0_0_var(--color-lcd-700)] hover:bg-lcd-50 active:shadow-[0_2px_0_0_var(--color-lcd-700)]',
+    'bg-linear-120 from-[#7c3aed] via-[#4f46e5] to-[#2563eb] text-white ' +
+    'shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_10px_30px_-10px_rgb(124_58_237/0.75)] ' +
+    'hover:brightness-110 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_14px_40px_-10px_rgb(59_130_246/0.8)]',
   secondary:
-    'bg-surface-2 text-fg shadow-[0_4px_0_0_var(--border)] hover:brightness-110 active:shadow-[0_2px_0_0_var(--border)]',
-  ghost: 'bg-transparent text-fg hover:bg-surface-2 active:translate-y-0',
+    'border border-glass-border bg-surface-2/80 text-fg backdrop-blur ' +
+    'hover:border-[rgb(139_92_246/0.5)] hover:bg-surface-2 hover:shadow-[0_10px_30px_-14px_rgb(139_92_246/0.6)]',
+  ghost: 'bg-transparent text-fg hover:bg-fg/[0.06] hover:translate-y-0',
   screen:
-    'bg-lcd-900 text-lcd-200 shadow-[0_4px_0_0_#000] hover:bg-lcd-700 active:shadow-[0_2px_0_0_#000]',
+    'bg-lcd-900 text-lcd-200 shadow-[0_8px_24px_-10px_rgb(163_230_53/0.55)] hover:brightness-110',
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'min-h-9 px-3 text-xs',
-  md: 'min-h-11 px-4 text-sm',
-  lg: 'min-h-13 px-6 text-base',
+  sm: 'min-h-9 px-3.5 text-sm whitespace-nowrap',
+  md: 'min-h-11 px-5 text-sm',
+  lg: 'min-h-12 px-6 text-base',
 }
 
 type CommonProps = {
@@ -44,10 +49,15 @@ export function pixelButtonClasses(
   size: Size = 'md',
   className?: string,
 ) {
-  return cn(base, variants[variant], sizes[size], className)
+  let look = variants[variant]
+  // A solid bg-* override (e.g. a red "danger" button) must also drop the gradient image.
+  if (className?.split(/\s+/).some((t) => /^bg-(?!linear|radial|conic|clip|fixed)/.test(t))) {
+    look = look.replace(/bg-linear-\S+|from-\S+|via-\S+|to-\S+/g, '')
+  }
+  return cn(base, look, sizes[size], className)
 }
 
-/** Chunky 8-bit button that "presses in" 2px. Renders a Next.js Link when `href` is given. */
+/** The site button: gradient primary, glass secondary. Renders a Next.js Link when `href` is given. */
 export function PixelButton(props: ButtonProps | LinkProps) {
   if (typeof props.href === 'string') {
     const { variant, size, className, children, ...rest } = props as LinkProps

@@ -31,10 +31,7 @@ export function Field({
     [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined
   return (
     <div className={cn('space-y-1.5', className)}>
-      <label
-        htmlFor={id}
-        className="block font-display text-xs tracking-wide text-fg-muted uppercase"
-      >
+      <label htmlFor={id} className="block text-sm font-medium text-fg">
         {label}
       </label>
       {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })}
@@ -44,7 +41,7 @@ export function Field({
         </p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="text-sm font-medium text-[#ff8a85]" role="alert">
+        <p id={`${id}-error`} className="text-sm font-medium text-danger" role="alert">
           {error}
         </p>
       ) : null}
@@ -69,7 +66,7 @@ export function TextField({
 export function Check({ label, ...input }: { label: ReactNode } & ComponentProps<'input'>) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-      <input type="checkbox" {...input} className="size-5 accent-lcd-700" />
+      <input type="checkbox" {...input} className="size-5 rounded" />
       {label}
     </label>
   )
@@ -103,8 +100,10 @@ export function FormMessage({ ok, message }: { ok?: boolean; message?: string })
     <p
       role={ok ? 'status' : 'alert'}
       className={cn(
-        'px-3 py-2 font-display text-sm',
-        ok ? 'bg-lcd-200 text-lcd-900' : 'bg-sticker-red text-white',
+        'flex animate-pixel-in items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-medium',
+        ok
+          ? 'border-success/30 bg-success/10 text-success'
+          : 'border-danger/30 bg-danger/10 text-danger',
       )}
     >
       {message}

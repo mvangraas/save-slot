@@ -83,7 +83,7 @@ export function ActiveFilters({
           <Link
             key={c.key}
             href={hrefFor(basePath, params)}
-            className="inline-flex min-h-9 items-center gap-2 rounded-sm bg-surface-2 px-2.5 text-sm hover:bg-surface"
+            className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-surface-2 px-2.5 text-sm hover:bg-surface"
           >
             {c.label}
             <span aria-hidden className="font-display text-xs">

@@ -37,7 +37,7 @@ export async function GameBrowser({ searchParams, basePath, presetPlatform }: Pr
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p aria-live="polite" className="font-pixel text-xs">
+        <p aria-live="polite" className="font-heading text-sm leading-tight">
           {result.total} {result.total === 1 ? 'GAME' : 'GAMES'}
           {result.pageCount > 1 ? (
             <span className="ml-2 font-display text-fg-muted">
@@ -84,8 +84,8 @@ export async function GameBrowser({ searchParams, basePath, presetPlatform }: Pr
 export function GameBrowserSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true">
-      <div className="h-12 animate-pulse bg-surface-2" />
-      <div className="h-11 animate-pulse bg-surface" />
+      <div className="skeleton h-12" />
+      <div className="skeleton h-11" />
       <GameGridSkeleton />
     </div>
   )

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { PlatformBadge } from '@/components/retro/PlatformBadge'
 import type { Suggestion } from '@/lib/catalog/types'
+import { Icon } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
 
 /**
@@ -61,9 +62,12 @@ export function SearchBox({
       <label htmlFor={id} className="sr-only">
         Search games
       </label>
-      <div className="flex items-center bg-lcd-200 text-lcd-900 shadow-[inset_0_0_0_2px_rgb(0_0_0/0.25)]">
-        <span aria-hidden className="pl-3 font-pixel text-xs">
-          ▶
+      <div className="group/search flex items-center rounded-2xl border border-line bg-surface/80 shadow-[var(--shadow-card)] backdrop-blur transition-[border-color,box-shadow] duration-200 focus-within:border-[#8b5cf6] focus-within:shadow-[0_0_0_4px_rgb(139_92_246/0.18),0_10px_40px_-15px_rgb(139_92_246/0.6)]">
+        <span
+          aria-hidden
+          className="pl-4 text-fg-muted transition-colors group-focus-within/search:text-[#c4b5fd]"
+        >
+          <Icon name="search" />
         </span>
         <input
           id={id}
@@ -101,7 +105,7 @@ export function SearchBox({
               setOpen(false)
             }
           }}
-          className="min-h-12 w-full bg-transparent px-3 font-mono text-base placeholder:text-lcd-700 focus:outline-none"
+          className="min-h-13 w-full bg-transparent px-3 text-base text-fg placeholder:text-fg-muted focus:outline-none"
         />
       </div>
       <ul
@@ -109,7 +113,7 @@ export function SearchBox({
         role="listbox"
         aria-label="Suggestions"
         hidden={!open}
-        className="absolute inset-x-0 top-full z-30 mt-1 bg-surface shadow-[0_4px_0_0_rgb(0_0_0/0.4)]"
+        className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl glass !bg-surface p-1.5 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.8)]"
       >
         {items.map((s, i) => (
           <li
@@ -123,8 +127,8 @@ export function SearchBox({
             }}
             onMouseEnter={() => setActive(i)}
             className={cn(
-              'flex cursor-pointer items-center gap-3 px-3 py-2 text-sm',
-              i === active && 'bg-surface-2',
+              'flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors',
+              i === active && 'bg-fg/[0.07]',
             )}
           >
             <PlatformBadge platform={s.platform} />

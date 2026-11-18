@@ -21,7 +21,11 @@ export function ProductForm({
   const { state, pending, formProps } = useForm(saveProductAction)
   const e = state.errors ?? {}
   return (
-    <form {...formProps} className="space-y-4 bg-surface p-5" noValidate>
+    <form
+      {...formProps}
+      className="space-y-4 rounded-2xl border border-glass-border bg-surface p-5"
+      noValidate
+    >
       {product ? <input type="hidden" name="id" value={product.id} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Name" name="name" defaultValue={product?.name} error={e.name} />

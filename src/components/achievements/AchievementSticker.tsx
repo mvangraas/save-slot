@@ -12,7 +12,7 @@ type Props = {
 }
 
 const tone = {
-  gb: 'bg-lcd-200 text-lcd-900',
+  gb: 'bg-[#a3e635] text-[#1a2e05]',
   gbc: 'bg-gbc-soft text-gbc-deep',
   any: 'bg-sticker text-ink',
 }
@@ -28,7 +28,7 @@ export function AchievementSticker({
   return (
     <div
       className={cn(
-        'flex h-full flex-col items-center gap-2 rounded-sm p-3 text-center',
+        'flex h-full flex-col items-center gap-2 rounded-xl p-3 text-center',
         unlocked ? 'bg-surface' : 'bg-surface/60',
       )}
     >

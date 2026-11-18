@@ -28,14 +28,17 @@ async function Body({ params }: PageProps<'/admin/orders/[id]'>) {
   if (!o) notFound()
   return (
     <div className="space-y-6">
-      <h1 className="font-pixel text-lg">ORDER {o.number}</h1>
+      <h1 className="font-heading text-2xl leading-tight">ORDER {o.number}</h1>
       {o.needsAttention ? (
         <p role="alert" className="bg-sticker p-3 text-ink">
           {o.needsAttention}. Contact the customer and refund via Mollie if needed.
         </p>
       ) : null}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="cust" className="space-y-1 bg-surface p-5 text-sm">
+        <section
+          aria-labelledby="cust"
+          className="space-y-1 rounded-2xl border border-glass-border bg-surface p-5 text-sm"
+        >
           <h2 id="cust" className="font-display text-sm uppercase">
             Customer
           </h2>
@@ -52,7 +55,10 @@ async function Body({ params }: PageProps<'/admin/orders/[id]'>) {
             {o.address.postalCode} {o.address.city}, {o.address.country}
           </p>
         </section>
-        <section aria-labelledby="pay" className="space-y-1 bg-surface p-5 text-sm">
+        <section
+          aria-labelledby="pay"
+          className="space-y-1 rounded-2xl border border-glass-border bg-surface p-5 text-sm"
+        >
           <h2 id="pay" className="font-display text-sm uppercase">
             Payment & status
           </h2>
@@ -84,7 +90,10 @@ async function Body({ params }: PageProps<'/admin/orders/[id]'>) {
           )}
         </section>
       </div>
-      <section aria-labelledby="items" className="space-y-2 bg-surface p-5 text-sm">
+      <section
+        aria-labelledby="items"
+        className="space-y-2 rounded-2xl border border-glass-border bg-surface p-5 text-sm"
+      >
         <h2 id="items" className="font-display text-sm uppercase">
           Items
         </h2>

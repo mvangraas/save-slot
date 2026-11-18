@@ -23,13 +23,13 @@ export default async function LegalPage({ params }: PageProps<'/legal/[doc]'>) {
   const text = legalText(doc)
   const b = readShopConfig().business
   return (
-    <article className="mx-auto max-w-prose space-y-6 rounded-sm bg-paper p-6 text-ink sm:p-10">
-      <h1 className="font-pixel text-base leading-relaxed">{LEGAL_TITLES[doc].toUpperCase()}</h1>
+    <article className="mx-auto max-w-prose space-y-6 card p-6 sm:p-10">
+      <h1 className="font-heading text-xl leading-tight">{LEGAL_TITLES[doc].toUpperCase()}</h1>
       {text ? (
         <>
           <LegalText text={text} />
           {b ? (
-            <p className="border-t border-ink/20 pt-4 text-sm">
+            <p className="border-t border-line pt-4 text-sm">
               {b.legalName} · KvK {b.kvk}
               {b.vatId ? ` · VAT ${b.vatId}` : ''} · {b.email}
             </p>

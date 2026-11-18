@@ -44,7 +44,7 @@ export function CopiesTable({
       }}
       className="space-y-3"
     >
-      <div className="flex flex-wrap items-end gap-3 rounded-sm bg-surface p-3">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl bg-surface p-3">
         <p className="min-h-11 content-center font-display text-xs uppercase" aria-live="polite">
           {selected.size} selected
         </p>
@@ -64,7 +64,7 @@ export function CopiesTable({
       </div>
       <FormMessage ok={state.ok} message={state.message} />
 
-      <div className="overflow-x-auto rounded-sm bg-surface">
+      <div className="overflow-x-auto rounded-xl bg-surface">
         <table className="w-full min-w-[48rem] border-collapse text-left text-sm">
           <caption className="sr-only">Your copies</caption>
           <thead>

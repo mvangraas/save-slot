@@ -13,9 +13,11 @@ export function PlatformBadge({ platform, size = 'sm', className }: Props) {
       title={platformLabel[platform]}
       aria-label={platformLabel[platform]}
       className={cn(
-        'inline-flex items-center font-pixel leading-none no-underline select-none',
+        'inline-flex items-center rounded-md font-pixel leading-none no-underline select-none',
         size === 'sm' ? 'px-1.5 py-1 text-[0.5625rem]' : 'px-2 py-1.5 text-[0.6875rem]',
-        platform === 'gb' ? 'bg-lcd-900 text-lcd-200' : 'bg-gbc-deep text-gbc-50',
+        platform === 'gb'
+          ? 'bg-[#1a2e05] text-[#bef264] ring-1 ring-[#a3e635]/30'
+          : 'bg-[#2e1065] text-[#ddd6fe] ring-1 ring-[#a78bfa]/40',
         className,
       )}
     >

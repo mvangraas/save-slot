@@ -35,11 +35,11 @@ async function Body({ params, searchParams }: PageProps<'/repairs/status/[number
   return (
     <div className="space-y-8">
       <LcdPanel as="section" aria-labelledby="repair-title" screenClassName="text-center">
-        <h1 id="repair-title" className="font-pixel text-base leading-relaxed">
+        <h1 id="repair-title" className="font-heading text-xl leading-tight">
           {isNew ? 'REQUEST RECEIVED' : 'YOUR REPAIR'}
         </h1>
         <p className="mt-3 text-sm">Your repair number</p>
-        <p className="mt-1 font-pixel text-lg">{r.number}</p>
+        <p className="mt-1 font-heading text-2xl leading-tight">{r.number}</p>
         <p className="mt-3 text-xs">
           Save this number (or bookmark this page). With it and your e-mail address you can follow
           the status at{' '}
@@ -50,7 +50,10 @@ async function Body({ params, searchParams }: PageProps<'/repairs/status/[number
         </p>
       </LcdPanel>
 
-      <section aria-labelledby="details-title" className="space-y-2 bg-surface p-5 text-sm">
+      <section
+        aria-labelledby="details-title"
+        className="space-y-2 rounded-2xl border border-glass-border bg-surface p-5 text-sm"
+      >
         <h2 id="details-title" className="font-display text-sm uppercase">
           {r.deviceName} · {r.issueName}
         </h2>

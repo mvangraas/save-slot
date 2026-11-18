@@ -29,9 +29,12 @@ async function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-pixel text-lg">DASHBOARD</h1>
+      <h1 className="font-heading text-2xl leading-tight">DASHBOARD</h1>
 
-      <section aria-labelledby="setup-title" className="space-y-2 bg-surface p-5">
+      <section
+        aria-labelledby="setup-title"
+        className="space-y-2 rounded-2xl border border-glass-border bg-surface p-5"
+      >
         <h2 id="setup-title" className="font-display text-sm uppercase">
           Setup
         </h2>
@@ -55,9 +58,9 @@ async function Dashboard() {
             ['Needs attention', attention.length],
           ] as const
         ).map(([k, v]) => (
-          <div key={k} className="bg-surface p-4">
+          <div key={k} className="rounded-2xl border border-glass-border bg-surface p-4">
             <dt className="font-display text-xs text-fg-muted uppercase">{k}</dt>
-            <dd className="mt-1 font-pixel text-lg">{v}</dd>
+            <dd className="mt-1 font-heading text-2xl leading-tight">{v}</dd>
           </div>
         ))}
       </dl>
@@ -74,7 +77,7 @@ async function Dashboard() {
               {orders.map((o) => (
                 <li
                   key={o.id}
-                  className="flex flex-wrap justify-between gap-2 bg-surface p-3 text-sm"
+                  className="flex flex-wrap justify-between gap-2 rounded-2xl border border-glass-border bg-surface p-3 text-sm"
                 >
                   <Link href={`/admin/orders/${o.id}`} className="font-mono underline">
                     {o.number}
@@ -101,7 +104,7 @@ async function Dashboard() {
               {repairs.map((r) => (
                 <li
                   key={r.id}
-                  className="flex flex-wrap justify-between gap-2 bg-surface p-3 text-sm"
+                  className="flex flex-wrap justify-between gap-2 rounded-2xl border border-glass-border bg-surface p-3 text-sm"
                 >
                   <Link href={`/admin/repairs/${r.id}`} className="font-mono underline">
                     {r.number}

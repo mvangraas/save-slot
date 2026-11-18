@@ -17,13 +17,13 @@ export function ErrorState({ title = 'GAME OVER', message, action, className }: 
       as="section"
       aria-labelledby="error-title"
     >
-      <h1 id="error-title" className="font-pixel text-lg leading-relaxed sm:text-2xl">
+      <h1 id="error-title" className="font-heading text-2xl leading-tight sm:text-4xl">
         {title}
       </h1>
       {message ? <div className="mx-auto mt-4 max-w-prose text-sm">{message}</div> : null}
       {action ? (
         <div className="mt-6 flex flex-col items-center gap-3">
-          <p className="font-pixel text-[0.625rem]">CONTINUE?</p>
+          <p className="font-heading text-xs leading-tight">CONTINUE?</p>
           {action}
         </div>
       ) : null}

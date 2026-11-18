@@ -29,7 +29,7 @@ export function Sticker({ kind, children, tilt = false, className }: Props) {
     <span
       title={preset.title}
       className={cn(
-        'inline-block rounded-[3px] px-1.5 py-0.5 font-display text-[0.6875rem] leading-4 uppercase shadow-[1px_1px_0_0_rgb(0_0_0/0.35)]',
+        'inline-block rounded-md px-1.5 py-0.5 font-display text-[0.6875rem] leading-4 font-semibold tracking-wide uppercase shadow-[0_2px_8px_-2px_rgb(0_0_0/0.5)]',
         tilt && '-rotate-3',
         preset.className,
         className,

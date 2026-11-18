@@ -132,7 +132,7 @@ test('shop + repairs: full customer and admin flow', async ({ page, browser }, i
   await form.getByRole('checkbox', { name: /I agree/ }).check()
   await form.getByRole('button', { name: 'Request a repair' }).click()
   await expect(page.getByRole('heading', { name: 'REQUEST RECEIVED' })).toBeVisible()
-  const repairNumber = (await page.locator('p.font-pixel').first().textContent())!.trim()
+  const repairNumber = (await page.locator('p.font-heading').first().textContent())!.trim()
   expect(repairNumber).toMatch(/^RS-/)
   await expect(page.locator('[aria-current="step"]')).toContainText('Request received')
 

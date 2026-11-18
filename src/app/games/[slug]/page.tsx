@@ -106,7 +106,7 @@ export default async function GamePage({ params }: PageProps<'/games/[slug]'>) {
               </>
             ) : null}
           </dl>
-          <p className="mt-4 text-xs text-[#45454c]">Only features we could verify are listed.</p>
+          <p className="mt-4 text-xs text-fg-muted">Only features we could verify are listed.</p>
         </ManualSection>
 
         <ManualSection
@@ -129,7 +129,7 @@ export default async function GamePage({ params }: PageProps<'/games/[slug]'>) {
                     alt={`${game.title} — ${m.kind.replace('_', ' ')}`}
                     className="pixelated w-full"
                   />
-                  <p className="mt-1 text-xs text-[#45454c]">
+                  <p className="mt-1 text-xs text-fg-muted">
                     {m.attribution} · {m.license}
                   </p>
                 </li>
@@ -150,7 +150,7 @@ export default async function GamePage({ params }: PageProps<'/games/[slug]'>) {
 
       {related.length > 0 ? (
         <section aria-labelledby="related-title" className="space-y-4">
-          <h2 id="related-title" className="font-pixel text-sm">
+          <h2 id="related-title" className="font-heading text-lg leading-tight">
             MORE FROM {game.series!.name.toUpperCase()}
           </h2>
           <GameGrid items={related} />
@@ -179,7 +179,7 @@ function Header({ game }: { game: GameDetail }) {
           {game.features.includes('sgb_enhanced') ? <Sticker kind="sgb" /> : null}
           {game.features.includes('rumble') ? <Sticker kind="rumble" /> : null}
         </div>
-        <h1 className="font-pixel text-xl leading-relaxed sm:text-2xl">{game.title}</h1>
+        <h1 className="font-heading text-3xl leading-tight sm:text-4xl">{game.title}</h1>
         {game.description ? <p className="max-w-prose text-lg">{game.description}</p> : null}
         <dl className="grid max-w-xl grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
           <dt className="font-display text-fg-muted uppercase">First release</dt>
@@ -246,7 +246,7 @@ function Header({ game }: { game: GameDetail }) {
           ) : null}
         </dl>
 
-        <Suspense fallback={<div className="h-24 max-w-xl animate-pulse bg-surface-2" />}>
+        <Suspense fallback={<div className="skeleton h-24 max-w-xl" />}>
           <GamePanel game={game} />
         </Suspense>
       </div>
@@ -256,11 +256,11 @@ function Header({ game }: { game: GameDetail }) {
 
 function Releases({ game }: { game: GameDetail }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Releases">
       <table className="w-full min-w-[22rem] border-collapse text-left text-sm">
         <caption className="sr-only">Releases of {game.title} per region</caption>
         <thead>
-          <tr className="border-b border-ink/40 font-display text-xs uppercase">
+          <tr className="border-b border-line font-display text-xs uppercase">
             <th scope="col" className="py-1.5 pr-3">
               Region
             </th>
@@ -280,7 +280,7 @@ function Releases({ game }: { game: GameDetail }) {
         </thead>
         <tbody>
           {game.releases.map((r) => (
-            <tr key={r.id} className="border-b border-ink/15 align-top last:border-0">
+            <tr key={r.id} className="border-b border-line align-top last:border-0">
               <th scope="row" className="py-1.5 pr-3 font-normal">
                 <RegionTag region={r.region} />
               </th>
@@ -318,11 +318,11 @@ function Value({ game, prices }: { game: GameDetail; prices: PriceIndex }) {
           Demo prices — not real market data
         </p>
       ) : null}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Estimated value">
         <table className="w-full min-w-[22rem] border-collapse text-left text-sm">
           <caption className="sr-only">Estimated value of {game.title} per release</caption>
           <thead>
-            <tr className="border-b border-ink/40 font-display text-xs uppercase">
+            <tr className="border-b border-line font-display text-xs uppercase">
               <th scope="col" className="py-1.5 pr-3">
                 Release
               </th>
@@ -339,7 +339,7 @@ function Value({ game, prices }: { game: GameDetail; prices: PriceIndex }) {
           </thead>
           <tbody>
             {rows.map(({ r, p }) => (
-              <tr key={r.id} className="border-b border-ink/15 last:border-0">
+              <tr key={r.id} className="border-b border-line last:border-0">
                 <th scope="row" className="py-1.5 pr-3 font-normal">
                   <RegionTag region={r.region} />
                 </th>
@@ -351,7 +351,7 @@ function Value({ game, prices }: { game: GameDetail; prices: PriceIndex }) {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-[#45454c]">
+      <p className="text-xs text-fg-muted">
         Estimate — not a quote. Source: {demo ? 'demo data' : sourceLabel(first?.source)}, {date}.
         {first?.fx ? (
           <>

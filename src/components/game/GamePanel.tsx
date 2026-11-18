@@ -19,7 +19,7 @@ import type { GameDetail } from '@/lib/catalog/types'
 import { regionLabel } from '@/lib/types'
 
 const selectCls =
-  'min-h-11 rounded-none border-2 border-lcd-900 bg-lcd-50 px-2 text-sm text-lcd-900 focus-visible:outline-3'
+  'min-h-11 rounded-lg border-2 border-lcd-900 bg-lcd-50 px-2 text-sm text-lcd-900 focus-visible:outline-3'
 
 function releaseOptions(game: GameDetail): ReleaseOption[] {
   return game.releases.map((r) => ({
@@ -73,7 +73,7 @@ function Controls({
       <h2 id="quick-title" className="sr-only">
         Your copy
       </h2>
-      <p className="font-pixel text-[0.625rem]">
+      <p className="font-heading text-xs leading-tight">
         {state.items.length > 0
           ? `IN YOUR COLLECTION · ${state.items.length} ${state.items.length === 1 ? 'COPY' : 'COPIES'}`
           : 'NOT IN YOUR COLLECTION YET'}
@@ -177,7 +177,10 @@ export async function GameCollectionSections({ game }: { game: GameDetail }) {
               ))}
             </ul>
           ) : null}
-          <details open={state.items.length === 0} className="group bg-surface p-4">
+          <details
+            open={state.items.length === 0}
+            className="group rounded-2xl border border-glass-border bg-surface p-4"
+          >
             <summary className="flex min-h-11 cursor-pointer items-center font-display text-sm uppercase">
               + Add a copy to your collection
             </summary>
@@ -200,7 +203,7 @@ export async function GameCollectionSections({ game }: { game: GameDetail }) {
               {state.memories.map((m) => (
                 <li key={m.id} className="border-l-4 border-lcd-700 pl-4">
                   <p className="whitespace-pre-line">{m.body}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[#45454c]">
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-fg-muted">
                     {m.yearRemembered ? (
                       <span className="font-mono">{m.yearRemembered}</span>
                     ) : null}
@@ -221,7 +224,7 @@ export async function GameCollectionSections({ game }: { game: GameDetail }) {
               What do you remember about this game? Only you can see it, unless you make it public.
             </p>
           )}
-          <div className="bg-surface p-4 text-fg">
+          <div className="rounded-2xl border border-glass-border bg-surface p-4 text-fg">
             <MemoryForm gameId={game.id} returnTo={returnTo} />
           </div>
         </div>

@@ -21,13 +21,13 @@ export default function AdminLayout({ children }: LayoutProps<'/admin'>) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b-4 border-shell-950 pb-3">
-        <p className="font-pixel text-xs">ADMIN</p>
+        <p className="font-heading text-sm leading-tight">ADMIN</p>
         <nav aria-label="Admin" className="flex flex-wrap gap-1">
           {LINKS.map(([href, label]) => (
             <Link
               key={href}
               href={href}
-              className="inline-flex min-h-11 items-center bg-surface-2 px-3 font-display text-xs uppercase hover:bg-surface"
+              className="inline-flex min-h-11 items-center rounded-xl bg-surface-2 px-3 font-display text-xs uppercase hover:bg-surface"
             >
               {label}
             </Link>

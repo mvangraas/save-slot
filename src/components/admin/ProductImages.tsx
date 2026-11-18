@@ -12,7 +12,10 @@ export function ProductImages({ product }: { product: Product }) {
     prepare: (form) => formDataWithShrunkImages(form, 'image'),
   })
   return (
-    <section aria-labelledby="images-title" className="space-y-3 bg-surface p-5">
+    <section
+      aria-labelledby="images-title"
+      className="space-y-3 rounded-2xl border border-glass-border bg-surface p-5"
+    >
       <h2 id="images-title" className="font-display text-sm uppercase">
         Photos ({product.images.length}/8)
       </h2>

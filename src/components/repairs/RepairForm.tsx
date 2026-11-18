@@ -34,7 +34,7 @@ export function RepairForm({ catalog, minDate }: { catalog: RepairCatalog; minDa
 
   return (
     <form {...formProps} className="space-y-6" noValidate>
-      <fieldset className="space-y-3 bg-surface p-5">
+      <fieldset className="space-y-3 rounded-2xl border border-glass-border bg-surface p-5">
         <legend className="font-display text-sm uppercase">1 · Your device</legend>
         <div
           className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
@@ -44,7 +44,7 @@ export function RepairForm({ catalog, minDate }: { catalog: RepairCatalog; minDa
           {catalog.devices.map((d) => (
             <label
               key={d.id}
-              className="flex min-h-11 cursor-pointer items-center gap-3 border-2 border-line p-3 has-[:checked]:border-lcd-200 has-[:checked]:bg-surface-2"
+              className="flex min-h-11 cursor-pointer items-center gap-3 border border-line p-3 has-[:checked]:border-lcd-200 has-[:checked]:bg-surface-2"
             >
               <input
                 type="radio"
@@ -76,7 +76,7 @@ export function RepairForm({ catalog, minDate }: { catalog: RepairCatalog; minDa
         </div>
       </fieldset>
 
-      <fieldset className="space-y-3 bg-surface p-5">
+      <fieldset className="space-y-3 rounded-2xl border border-glass-border bg-surface p-5">
         <legend className="font-display text-sm uppercase">2 · The problem</legend>
         <Field label="What is wrong?" error={e.issueId}>
           {(a11y) => (
@@ -101,7 +101,10 @@ export function RepairForm({ catalog, minDate }: { catalog: RepairCatalog; minDa
             {catalog.issues.find((i) => i.id === issueId)?.description}
           </p>
         ) : null}
-        <div aria-live="polite" className="border-l-4 border-sticker bg-surface-2 p-3 text-sm">
+        <div
+          aria-live="polite"
+          className="rounded-xl border-l-4 border-sticker bg-surface-2 p-3 text-sm"
+        >
           {deviceId && issueId ? (
             <>
               <EstimateText estimate={estimate} />
@@ -144,13 +147,13 @@ export function RepairForm({ catalog, minDate }: { catalog: RepairCatalog; minDa
         </Field>
       </fieldset>
 
-      <fieldset className="space-y-3 bg-surface p-5">
+      <fieldset className="space-y-3 rounded-2xl border border-glass-border bg-surface p-5">
         <legend className="font-display text-sm uppercase">3 · How do you get it to us?</legend>
         <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Delivery">
           {DELIVERY_METHODS.map((m) => (
             <label
               key={m}
-              className="flex min-h-11 cursor-pointer items-center gap-3 border-2 border-line p-3 has-[:checked]:border-lcd-200 has-[:checked]:bg-surface-2"
+              className="flex min-h-11 cursor-pointer items-center gap-3 border border-line p-3 has-[:checked]:border-lcd-200 has-[:checked]:bg-surface-2"
             >
               <input
                 type="radio"
@@ -177,7 +180,7 @@ export function RepairForm({ catalog, minDate }: { catalog: RepairCatalog; minDa
         ) : null}
       </fieldset>
 
-      <fieldset className="grid gap-4 bg-surface p-5 sm:grid-cols-3">
+      <fieldset className="grid gap-4 rounded-2xl border border-glass-border bg-surface p-5 sm:grid-cols-3">
         <legend className="font-display text-sm uppercase">4 · Your contact details</legend>
         <TextField label="Name" name="name" autoComplete="name" error={e.name} />
         <TextField label="E-mail" name="email" type="email" autoComplete="email" error={e.email} />
@@ -216,7 +219,7 @@ export function RepairForm({ catalog, minDate }: { catalog: RepairCatalog; minDa
 
 function ErrorText({ children }: { children: React.ReactNode }) {
   return (
-    <p role="alert" className="text-sm font-medium text-[#ff8a85]">
+    <p role="alert" className="text-sm font-medium text-danger">
       {children}
     </p>
   )

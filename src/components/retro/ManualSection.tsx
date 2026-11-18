@@ -10,23 +10,20 @@ type Props = {
   className?: string
 }
 
-/** A numbered "instruction booklet" page on paper. */
+/** A numbered "instruction booklet" section. */
 export function ManualSection({ number, title, id, children, className }: Props) {
   const headingId = `${id ?? `manual-${number}`}-title`
   return (
     <section
       id={id}
       aria-labelledby={headingId}
-      className={cn(
-        'relative rounded-sm bg-paper p-5 text-ink shadow-[inset_0_0_0_2px_rgb(0_0_0/0.12),0_3px_0_0_rgb(0_0_0/0.35)] sm:p-7',
-        className,
-      )}
+      className={cn('relative card p-5 sm:p-7', className)}
     >
-      <div className="mb-4 flex items-baseline gap-3 border-b-2 border-ink/80 pb-2">
-        <span aria-hidden className="font-pixel text-xs text-lcd-700">
+      <div className="mb-4 flex items-baseline gap-3 border-b border-line pb-3">
+        <span aria-hidden className="font-mono text-sm text-gbc-text">
           {String(number).padStart(2, '0')}
         </span>
-        <h2 id={headingId} className="font-display text-sm tracking-wide uppercase">
+        <h2 id={headingId} className="font-heading text-base">
           {title}
         </h2>
       </div>

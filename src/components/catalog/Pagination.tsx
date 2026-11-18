@@ -31,12 +31,17 @@ export function Pagination({ basePath, query, pageCount, omitPlatform, extra }: 
     for (const [k, v] of Object.entries(extra ?? {})) p.set(k, v)
     return hrefFor(basePath, p)
   }
-  const item = 'inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-display text-sm'
+  const item =
+    'inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl px-3 text-sm font-medium transition-colors'
   return (
     <nav aria-label="Pagination" className="mt-10 flex flex-wrap items-center justify-center gap-1">
       {query.page > 1 ? (
-        <Link href={href(query.page - 1)} className={cn(item, 'hover:bg-surface-2')} rel="prev">
-          ◀ Prev
+        <Link
+          href={href(query.page - 1)}
+          className={cn(item, 'text-fg-muted hover:bg-fg/[0.06] hover:text-fg')}
+          rel="prev"
+        >
+          ← Prev
         </Link>
       ) : null}
       {pagesToShow(query.page, pageCount).map((p, i) =>
@@ -52,7 +57,9 @@ export function Pagination({ basePath, query, pageCount, omitPlatform, extra }: 
             aria-label={`Page ${p}`}
             className={cn(
               item,
-              p === query.page ? 'bg-lcd-200 text-lcd-900' : 'hover:bg-surface-2',
+              p === query.page
+                ? 'bg-linear-120 from-[#7c3aed] to-[#2563eb] text-white shadow-[0_8px_24px_-10px_rgb(124_58_237/0.8)]'
+                : 'text-fg-muted hover:bg-fg/[0.06] hover:text-fg',
             )}
           >
             {p}
@@ -60,8 +67,12 @@ export function Pagination({ basePath, query, pageCount, omitPlatform, extra }: 
         ),
       )}
       {query.page < pageCount ? (
-        <Link href={href(query.page + 1)} className={cn(item, 'hover:bg-surface-2')} rel="next">
-          Next ▶
+        <Link
+          href={href(query.page + 1)}
+          className={cn(item, 'text-fg-muted hover:bg-fg/[0.06] hover:text-fg')}
+          rel="next"
+        >
+          Next →
         </Link>
       ) : null}
     </nav>

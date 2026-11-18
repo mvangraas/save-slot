@@ -18,7 +18,7 @@ async function Body() {
   const catalog = await getShopStore().repairCatalog()
   return (
     <div className="space-y-6">
-      <h1 className="font-pixel text-lg">REPAIR PRICES</h1>
+      <h1 className="font-heading text-2xl leading-tight">REPAIR PRICES</h1>
       <p className="max-w-prose text-sm text-fg-muted">
         Indications shown to customers before they send a request. Leave a cell empty for “on
         request”. These are never final prices: set the final price per repair after inspection.

@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Settings', robots: { index: false } 
 export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <h1 className="font-pixel text-lg">SETTINGS</h1>
+      <h1 className="font-heading text-2xl leading-tight">SETTINGS</h1>
       <Suspense fallback={<LoadingState />}>
         <SettingsBody />
       </Suspense>
@@ -28,7 +28,7 @@ async function SettingsBody() {
     <>
       <section
         aria-labelledby="profile-title"
-        className="space-y-4 rounded-sm bg-surface p-5 sm:p-6"
+        className="space-y-4 rounded-xl bg-surface p-5 sm:p-6"
       >
         <h2 id="profile-title" className="font-display text-sm uppercase">
           Profile
@@ -45,7 +45,7 @@ async function SettingsBody() {
             Sign out
           </PixelButton>
         </form>
-        <p className="mt-4 text-sm text-[#45454c]">
+        <p className="mt-4 text-sm text-fg-muted">
           Theme, “Reduce effects” and sound are saved on this device (header and footer).
         </p>
       </ManualSection>
@@ -71,7 +71,7 @@ async function SettingsBody() {
           This permanently deletes your account and everything in it, including photos. It
           can&apos;t be undone, so download your data first if you want to keep it.
         </p>
-        <div className="mt-4 bg-surface p-4 text-fg">
+        <div className="mt-4 rounded-2xl border border-glass-border bg-surface p-4 text-fg">
           <DeleteAccountForm />
         </div>
       </ManualSection>

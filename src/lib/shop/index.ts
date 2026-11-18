@@ -53,3 +53,20 @@ export async function getProductMeta(slug: string) {
       }
     : null
 }
+
+/** Newest visible products for the homepage. Empty when the shop has nothing (or no backend). */
+export async function getFeaturedProducts(limit = 4) {
+  'use cache'
+  cacheLife('minutes')
+  cacheTag('shop')
+  try {
+    const { items } = await getShopStore().listProducts({
+      sort: 'newest',
+      page: 1,
+      pageSize: limit,
+    })
+    return items
+  } catch {
+    return []
+  }
+}

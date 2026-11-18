@@ -13,7 +13,7 @@ export default function ContactPage() {
   const b = readShopConfig().business
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <h1 className="font-pixel text-lg leading-relaxed sm:text-xl">CONTACT</h1>
+      <h1 className="font-heading text-2xl leading-tight sm:text-4xl">CONTACT</h1>
       <ManualSection number={1} title="Get in touch">
         {b ? (
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">

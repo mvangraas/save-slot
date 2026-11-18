@@ -23,7 +23,7 @@ export function ItemCard({
   const [editing, setEditing] = useState(false)
   const cib = item.hasCart && item.hasBox && item.hasManual
   return (
-    <li className="space-y-3 bg-surface-2 p-4">
+    <li className="space-y-3 rounded-xl bg-surface-2 p-4">
       <div className="flex flex-wrap items-center gap-2">
         <RegionTag region={item.region} />
         {cib ? (

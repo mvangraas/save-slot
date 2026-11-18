@@ -28,7 +28,7 @@ const fieldset = 'space-y-2'
 const legend = 'mb-2 font-display text-xs tracking-wide text-fg-muted uppercase'
 const optionRow = 'flex min-h-9 cursor-pointer items-center gap-2 text-sm'
 const selectCls =
-  'min-h-11 w-full rounded-none border-2 border-line bg-surface px-2 text-sm text-fg focus-visible:outline-3'
+  'min-h-11 w-full rounded-xl border border-line bg-surface/80 px-3 text-sm text-fg transition-colors hover:border-fg/25'
 
 /**
  * The whole catalogue toolbar is one GET form: works without JS, and with JS
@@ -82,7 +82,7 @@ export function FilterForm({ basePath, query, facets, view, presetPlatform, filt
             {(['grid', 'list'] as const).map((v) => (
               <label
                 key={v}
-                className="relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center bg-surface-2 px-2 font-display text-xs uppercase has-[:checked]:bg-lcd-200 has-[:checked]:text-lcd-900 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-focus"
+                className="relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface/80 px-3 font-display text-xs font-semibold uppercase transition-colors has-[:checked]:border-transparent has-[:checked]:bg-linear-120 has-[:checked]:from-[#7c3aed] has-[:checked]:to-[#2563eb] has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus"
               >
                 <input
                   type="radio"
@@ -98,8 +98,8 @@ export function FilterForm({ basePath, query, facets, view, presetPlatform, filt
         </div>
       </div>
 
-      <details className="group rounded-sm bg-surface" open={filtersOpen}>
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 font-display text-sm uppercase">
+      <details className="group card" open={filtersOpen}>
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-5 text-sm font-semibold">
           Filters
           <span aria-hidden className="transition-transform group-open:rotate-90">
             ▶

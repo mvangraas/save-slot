@@ -25,7 +25,7 @@ export default function ShopPage({ searchParams }: PageProps<'/shop'>) {
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="font-pixel text-lg leading-relaxed sm:text-xl">SHOP</h1>
+        <h1 className="font-heading text-2xl leading-tight sm:text-4xl">SHOP</h1>
         <p className="max-w-prose text-fg-muted">
           Game Boy and Game Boy Color games, consoles and accessories. Every item is described with
           its real condition.
@@ -74,7 +74,7 @@ async function ShopBody({ searchParams }: { searchParams: PageProps<'/shop'>['se
   return (
     <div className="space-y-6">
       {!checkout.open ? (
-        <p className="border-l-4 border-sticker bg-surface p-3 text-sm">
+        <p className="rounded-2xl border border-l-4 border-glass-border border-sticker bg-surface p-3 text-sm">
           The shop is being set up: you can browse and fill your cart, but ordering opens soon.
         </p>
       ) : null}
@@ -83,7 +83,7 @@ async function ShopBody({ searchParams }: { searchParams: PageProps<'/shop'>['se
         role="search"
         aria-label="Search and filter products"
         action="/shop"
-        className="grid gap-3 bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]"
+        className="grid gap-3 rounded-2xl border border-glass-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]"
       >
         <label className="flex flex-col gap-1">
           <span className="font-display text-xs text-fg-muted uppercase">Search</span>

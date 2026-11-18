@@ -15,8 +15,8 @@ export default async function AboutPage() {
   const n = (v: number | undefined) => (v ?? 0).toLocaleString('en-GB')
 
   return (
-    <article className="mx-auto max-w-prose space-y-8 rounded-sm bg-paper p-6 text-ink sm:p-10">
-      <h1 className="font-pixel text-base leading-relaxed">ABOUT SAVE SLOT</h1>
+    <article className="mx-auto max-w-prose space-y-8 card p-6 sm:p-10">
+      <h1 className="font-heading text-xl leading-tight">ABOUT SAVE SLOT</h1>
       <p>{site.description}</p>
 
       <section className="space-y-2" aria-labelledby="disclaimer">

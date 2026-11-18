@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { IBM_Plex_Mono, IBM_Plex_Sans, Press_Start_2P, Silkscreen } from 'next/font/google'
+import { Inter, JetBrains_Mono, Press_Start_2P, Space_Grotesk } from 'next/font/google'
 import { AppShell } from '@/components/layout/AppShell'
 import { bootScript } from '@/config/boot-script'
 import { site } from '@/config/site'
@@ -11,20 +11,19 @@ const pressStart = Press_Start_2P({
   subsets: ['latin'],
   variable: '--font-press-start',
 })
-const silkscreen = Silkscreen({
-  weight: ['400', '700'],
+const grotesk = Space_Grotesk({
+  weight: ['500', '600', '700'],
   subsets: ['latin'],
-  variable: '--font-silkscreen',
+  variable: '--font-grotesk',
 })
-const plexSans = IBM_Plex_Sans({
-  weight: ['400', '500', '600', '700'],
+const inter = Inter({
   subsets: ['latin'],
-  variable: '--font-plex-sans',
+  variable: '--font-inter',
 })
-const plexMono = IBM_Plex_Mono({
+const jetbrains = JetBrains_Mono({
   weight: ['400', '500'],
   subsets: ['latin'],
-  variable: '--font-plex-mono',
+  variable: '--font-jetbrains',
 })
 
 export const metadata: Metadata = {
@@ -35,10 +34,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#141416' },
-    { media: '(prefers-color-scheme: light)', color: '#dcdcd6' },
-  ],
+  themeColor: '#07070c',
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -49,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       data-effects="full"
       data-sound="off"
       suppressHydrationWarning
-      className={`${pressStart.variable} ${silkscreen.variable} ${plexSans.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${pressStart.variable} ${grotesk.variable} ${inter.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />

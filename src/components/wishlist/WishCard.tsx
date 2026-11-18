@@ -38,7 +38,7 @@ export function WishCard({ wish, estimate, bargain, releases }: Props) {
   const preferredRelease = releases.find((r) => r.region === wish.preferredRegion)?.id
 
   return (
-    <li className="grid gap-4 bg-surface p-4 sm:grid-cols-[6rem_1fr]">
+    <li className="grid gap-4 rounded-2xl border border-glass-border bg-surface p-4 sm:grid-cols-[6rem_1fr]">
       <CartridgeCard
         title={wish.gameTitle}
         compat={wish.compat}
@@ -90,8 +90,8 @@ export function WishCard({ wish, estimate, bargain, releases }: Props) {
 
         {mode === 'edit' ? <WishForm wish={wish} onDone={() => setMode('view')} /> : null}
         {mode === 'got' ? (
-          <div className="bg-surface-2 p-4">
-            <p className="mb-3 font-pixel text-[0.625rem]">ADD TO YOUR COLLECTION</p>
+          <div className="rounded-xl bg-surface-2 p-4">
+            <p className="mb-3 font-heading text-xs leading-tight">ADD TO YOUR COLLECTION</p>
             <ItemForm
               releases={releases}
               action={gotItAction}
@@ -138,7 +138,7 @@ function WishForm({ wish, onDone }: { wish: WishlistEntry; onDone: () => void })
     return res
   })
   return (
-    <form {...formProps} className="space-y-4 bg-surface-2 p-4" noValidate>
+    <form {...formProps} className="space-y-4 rounded-xl bg-surface-2 p-4" noValidate>
       <input type="hidden" name="gameId" value={wish.gameId} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Priority">

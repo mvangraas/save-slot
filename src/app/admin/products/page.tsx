@@ -26,7 +26,7 @@ async function Body() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-pixel text-lg">PRODUCTS</h1>
+        <h1 className="font-heading text-2xl leading-tight">PRODUCTS</h1>
         <PixelButton href="/admin/products/new">New product</PixelButton>
       </div>
       {items.length === 0 ? (
@@ -72,7 +72,10 @@ async function Body() {
           </table>
         </div>
       )}
-      <section aria-labelledby="cat-title" className="space-y-3 bg-surface p-5">
+      <section
+        aria-labelledby="cat-title"
+        className="space-y-3 rounded-2xl border border-glass-border bg-surface p-5"
+      >
         <h2 id="cat-title" className="font-display text-sm uppercase">
           Categories
         </h2>

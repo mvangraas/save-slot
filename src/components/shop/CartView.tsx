@@ -72,12 +72,15 @@ export function CartView({ checkoutOpen }: { checkoutOpen: boolean }) {
     <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
       <ul className="space-y-3" aria-label="Items in your cart">
         {rows.map(({ product: p, quantity }) => (
-          <li key={p.id} className="flex flex-wrap items-center gap-4 bg-surface p-4">
+          <li
+            key={p.id}
+            className="flex flex-wrap items-center gap-4 rounded-2xl border border-glass-border bg-surface p-4"
+          >
             {p.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- owner-uploaded thumbnail
               <img src={p.imageUrl} alt="" className="size-16 object-cover" />
             ) : (
-              <div aria-hidden className="size-16 bg-lcd-200" />
+              <div aria-hidden className="size-16 rounded-xl bg-surface-2" />
             )}
             <div className="min-w-40 flex-1">
               <Link href={`/shop/${p.slug}`} className="font-semibold hover:underline">
@@ -85,7 +88,7 @@ export function CartView({ checkoutOpen }: { checkoutOpen: boolean }) {
               </Link>
               <p className="font-mono text-sm text-fg-muted">{formatEuro(p.priceCents)} each</p>
               {quantity > p.stock ? (
-                <p role="alert" className="text-sm text-[#ff8a85]">
+                <p role="alert" className="text-sm text-danger">
                   Only {p.stock} in stock: lower the quantity.
                 </p>
               ) : null}
@@ -95,7 +98,7 @@ export function CartView({ checkoutOpen }: { checkoutOpen: boolean }) {
               <select
                 value={quantity}
                 onChange={(e) => cart.set(p.id, Number(e.target.value))}
-                className="min-h-11 border-2 border-line bg-surface px-2"
+                className="min-h-11 rounded-2xl border border-glass-border border-line bg-surface px-2"
               >
                 {Array.from(
                   { length: Math.max(quantity, Math.min(10, p.stock)) },
@@ -118,7 +121,10 @@ export function CartView({ checkoutOpen }: { checkoutOpen: boolean }) {
           </li>
         ))}
       </ul>
-      <aside aria-label="Order summary" className="h-fit space-y-3 bg-surface p-5">
+      <aside
+        aria-label="Order summary"
+        className="h-fit space-y-3 rounded-2xl border border-glass-border bg-surface p-5"
+      >
         <div className="flex justify-between font-display text-sm uppercase">
           <span>Subtotal</span>
           <span className="font-mono">{formatEuro(subtotal)}</span>

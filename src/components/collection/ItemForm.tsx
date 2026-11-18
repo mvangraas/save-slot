@@ -88,7 +88,7 @@ export function ItemForm({
           <Check name="hasManual" label="Manual" defaultChecked={item?.hasManual ?? false} />
         </div>
         {state.errors?.hasCart ? (
-          <p role="alert" className="text-sm font-medium text-[#ff8a85]">
+          <p role="alert" className="text-sm font-medium text-danger">
             {state.errors.hasCart}
           </p>
         ) : null}

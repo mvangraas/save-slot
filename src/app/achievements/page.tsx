@@ -17,7 +17,7 @@ export default function AchievementsPage() {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="font-pixel text-lg leading-relaxed sm:text-xl">ACHIEVEMENTS</h1>
+        <h1 className="font-heading text-2xl leading-tight sm:text-4xl">ACHIEVEMENTS</h1>
         <p className="mt-2 text-fg-muted">
           Your sticker sheet. Unlocked stickers show in colour; the rest are still a mystery.
         </p>
@@ -43,12 +43,12 @@ async function Sheet() {
   return (
     <div className="space-y-8">
       {ctx ? (
-        <section aria-label="Progress" className="rounded-sm bg-surface p-5">
+        <section aria-label="Progress" className="rounded-xl bg-surface p-5">
           <PixelProgress label="Stickers collected" value={unlocked.size} max={total} tone="gb" />
         </section>
       ) : (
         <LcdPanel as="section" aria-labelledby="ach-signin">
-          <h2 id="ach-signin" className="font-pixel text-sm leading-relaxed">
+          <h2 id="ach-signin" className="font-heading text-lg leading-tight">
             PRESS START TO COLLECT
           </h2>
           <p className="mt-2 text-sm">
@@ -64,7 +64,7 @@ async function Sheet() {
 
       <ul
         aria-label="Sticker sheet"
-        className="border-border grid grid-cols-2 gap-3 rounded-sm border-4 border-dashed p-3 sm:grid-cols-3 lg:grid-cols-5"
+        className="grid grid-cols-2 gap-3 card p-3 sm:grid-cols-3 sm:p-4 lg:grid-cols-5"
       >
         {ACHIEVEMENTS.map((a) => (
           <li key={a.code}>

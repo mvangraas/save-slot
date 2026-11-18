@@ -21,10 +21,10 @@ export const metadata: Metadata = { title: 'Components', robots: { index: false 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-4" aria-labelledby={`c-${title}`}>
-      <h2 id={`c-${title}`} className="font-pixel text-xs text-gb-text">
+      <h2 id={`c-${title}`} className="font-heading text-sm leading-tight text-gb-text">
         {title.toUpperCase()}
       </h2>
-      <div className="rounded-sm bg-surface p-4 sm:p-6">{children}</div>
+      <div className="rounded-xl bg-surface p-4 sm:p-6">{children}</div>
     </section>
   )
 }
@@ -37,7 +37,7 @@ export default function ComponentsPage() {
   return (
     <div className="space-y-12">
       <header>
-        <h1 className="font-pixel text-lg">COMPONENTS</h1>
+        <h1 className="font-heading text-2xl leading-tight">COMPONENTS</h1>
         <p className="mt-2 text-fg-muted">Design system preview. Development only.</p>
       </header>
 
@@ -87,11 +87,11 @@ export default function ComponentsPage() {
       <Block title="LCD panel">
         <div className="grid gap-6 md:grid-cols-2">
           <LcdPanel bezelLabel="Game Boy">
-            <p className="font-pixel text-xs">HELLO, PLAYER 1</p>
+            <p className="font-heading text-sm leading-tight">HELLO, PLAYER 1</p>
             <p className="mt-2 text-sm">Green LCD with subtle scanlines.</p>
           </LcdPanel>
           <LcdPanel tone="gbc" bezelLabel="Game Boy Color">
-            <p className="font-pixel text-xs">NOW IN COLOR</p>
+            <p className="font-heading text-sm leading-tight">NOW IN COLOR</p>
             <p className="mt-2 text-sm">Berry panel with the colour-pixel strip.</p>
           </LcdPanel>
         </div>
@@ -109,7 +109,7 @@ export default function ComponentsPage() {
             title="WISHLIST EMPTY"
             description={<p>Nothing on your list yet.</p>}
           />
-          <div className="rounded-sm bg-surface-2">
+          <div className="rounded-xl bg-surface-2">
             <LoadingState />
           </div>
           <ErrorState

@@ -39,7 +39,7 @@ export default function CollectionPage({ searchParams }: PageProps<'/collection'
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-pixel text-lg leading-relaxed sm:text-xl">MY COLLECTION</h1>
+        <h1 className="font-heading text-2xl leading-tight sm:text-4xl">MY COLLECTION</h1>
         <nav aria-label="My pages" className="flex flex-wrap gap-x-4 lg:hidden">
           {myNav.slice(1).map((item) => (
             <Link
@@ -105,7 +105,7 @@ async function CollectionBody({
     <div className="space-y-8">
       <section
         aria-label="Completion"
-        className="grid gap-5 rounded-sm bg-surface p-5 sm:grid-cols-2"
+        className="grid gap-5 rounded-xl bg-surface p-5 sm:grid-cols-2"
       >
         <PixelProgress
           label="Game Boy"
@@ -130,7 +130,9 @@ async function CollectionBody({
               aria-current={tab === t ? 'page' : undefined}
               className={cn(
                 'inline-flex min-h-11 items-center px-3 font-display text-sm uppercase',
-                tab === t ? 'bg-lcd-200 text-lcd-900' : 'bg-surface-2 text-fg-muted hover:text-fg',
+                tab === t
+                  ? 'bg-linear-120 from-[#7c3aed] to-[#2563eb] text-white shadow-[0_8px_24px_-10px_rgb(124_58_237/0.8)]'
+                  : 'bg-surface-2 text-fg-muted hover:text-fg',
               )}
             >
               {label}
@@ -147,7 +149,7 @@ async function CollectionBody({
                   className={cn(
                     'inline-flex min-h-11 items-center px-3 font-display text-xs uppercase',
                     view === v
-                      ? 'bg-lcd-200 text-lcd-900'
+                      ? 'bg-linear-120 from-[#7c3aed] to-[#2563eb] text-white shadow-[0_8px_24px_-10px_rgb(124_58_237/0.8)]'
                       : 'bg-surface-2 text-fg-muted hover:text-fg',
                   )}
                 >
@@ -218,7 +220,10 @@ function OwnedView({
     <div className="space-y-8">
       {byPlatform.map(({ p, list }) => (
         <section key={p} aria-labelledby={`shelf-${p}`} className="space-y-3">
-          <h2 id={`shelf-${p}`} className="flex items-center gap-2 font-pixel text-xs">
+          <h2
+            id={`shelf-${p}`}
+            className="flex items-center gap-2 font-heading text-sm leading-tight"
+          >
             <PlatformBadge platform={p} /> {p === 'gb' ? 'GAME BOY' : 'GAME BOY COLOR'} ·{' '}
             {list.length}
           </h2>

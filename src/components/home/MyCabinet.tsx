@@ -38,7 +38,7 @@ export async function MyCabinet() {
   return (
     <section aria-labelledby="cabinet-title" className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="cabinet-title" className="font-pixel text-sm leading-relaxed sm:text-base">
+        <h2 id="cabinet-title" className="font-heading text-lg leading-tight sm:text-xl">
           WELCOME BACK, {name.toUpperCase()}
         </h2>
         <Link
@@ -58,9 +58,9 @@ export async function MyCabinet() {
             ['Wishlist', wishlist],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="bg-surface p-4">
+          <div key={label} className="rounded-2xl border border-glass-border bg-surface p-4">
             <dt className="font-display text-xs text-fg-muted uppercase">{label}</dt>
-            <dd className="mt-1 font-pixel text-lg">{value}</dd>
+            <dd className="mt-1 font-heading text-2xl leading-tight">{value}</dd>
           </div>
         ))}
       </dl>
@@ -74,7 +74,7 @@ export async function MyCabinet() {
         </p>
       ) : null}
 
-      <div className="grid gap-5 rounded-sm bg-surface p-5 sm:grid-cols-2">
+      <div className="grid gap-5 rounded-xl bg-surface p-5 sm:grid-cols-2">
         <PixelProgress label="Game Boy" value={per.gb} max={facets.platformCounts.gb} tone="gb" />
         <PixelProgress
           label="Game Boy Color"

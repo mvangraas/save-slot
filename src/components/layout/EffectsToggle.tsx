@@ -16,10 +16,10 @@ export function EffectsToggle() {
     >
       <span
         aria-hidden
-        className={`inline-block h-4 w-7 p-0.5 ${reduced ? 'bg-lcd-200' : 'bg-shell-600'}`}
+        className={`inline-block h-5 w-9 rounded-full p-0.5 transition-colors ${reduced ? 'bg-linear-90 from-[#7c3aed] to-[#2563eb]' : 'bg-fg/15'}`}
       >
         <span
-          className={`block size-3 bg-shell-950 transition-transform ${reduced ? 'translate-x-3' : ''}`}
+          className={`block size-4 rounded-full bg-white shadow transition-transform ${reduced ? 'translate-x-4' : ''}`}
         />
       </span>
       Reduce effects
