@@ -26,9 +26,9 @@ async function client(): Promise<DB> {
 /** Map Supabase auth errors to short, friendly copy (never leak internals). */
 function authError(message: string): string {
   const m = message.toLowerCase()
-  if (m.includes('invalid login')) return 'Wrong e-mail or password.'
+  if (m.includes('invalid login')) return 'Onjuist e-mailadres of wachtwoord.'
   if (m.includes('already registered') || m.includes('already been registered'))
-    return 'An account with this e-mail already exists.'
+    return 'Er bestaat al een account met dit e-mailadres.'
   if (m.includes('email not confirmed'))
     return 'Please confirm your e-mail first — check your inbox.'
   if (m.includes('rate limit') || m.includes('too many'))

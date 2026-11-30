@@ -15,7 +15,7 @@ export function RepairStatusForm({ id, status }: { id: string; status: RepairSta
   return (
     <form {...formProps} className="space-y-3" noValidate>
       <input type="hidden" name="id" value={id} />
-      <Field label="New status">
+      <Field label="Nieuwe status">
         {(a11y) => (
           <select {...a11y} name="status" defaultValue={status} className={inputCls}>
             {REPAIR_STATUSES.map((s) => (
@@ -26,7 +26,10 @@ export function RepairStatusForm({ id, status }: { id: string; status: RepairSta
           </select>
         )}
       </Field>
-      <Field label="Message for the customer (optional)" hint="Shown on their status page.">
+      <Field
+        label="Bericht voor de klant (optioneel)"
+        hint="Zichtbaar op de statuspagina van de klant."
+      >
         {(a11y) => (
           <textarea
             {...a11y}
@@ -38,7 +41,7 @@ export function RepairStatusForm({ id, status }: { id: string; status: RepairSta
         )}
       </Field>
       <PixelButton type="submit" size="sm" disabled={pending}>
-        Update status
+        Status bijwerken
       </PixelButton>
       <FormMessage ok={state.ok} message={state.message} />
     </form>
@@ -51,15 +54,15 @@ export function FinalPriceForm({ id, cents }: { id: string; cents: number | null
     <form {...formProps} className="flex flex-wrap items-end gap-3" noValidate>
       <input type="hidden" name="id" value={id} />
       <TextField
-        label="Final price (€)"
+        label="Definitieve prijs (€)"
         name="finalPrice"
         inputMode="decimal"
         defaultValue={cents === null ? '' : (cents / 100).toFixed(2)}
-        hint="Leave empty while unknown. Only set it once agreed with the customer."
+        hint="Leeg laten zolang onbekend. Pas invullen als de klant akkoord is."
         error={state.errors?.finalPrice}
       />
       <PixelButton type="submit" size="sm" variant="secondary" disabled={pending}>
-        Save price
+        Prijs opslaan
       </PixelButton>
       <FormMessage ok={state.ok} message={state.message} />
     </form>
@@ -71,7 +74,7 @@ export function NoteForm({ id }: { id: string }) {
   return (
     <form {...formProps} className="space-y-2" noValidate>
       <input type="hidden" name="id" value={id} />
-      <Field label="Internal note (never shown to the customer)" error={state.errors?.body}>
+      <Field label="Interne notitie (nooit zichtbaar voor de klant)" error={state.errors?.body}>
         {(a11y) => (
           <textarea
             {...a11y}
@@ -83,7 +86,7 @@ export function NoteForm({ id }: { id: string }) {
         )}
       </Field>
       <PixelButton type="submit" size="sm" variant="secondary" disabled={pending}>
-        Add note
+        Notitie toevoegen
       </PixelButton>
       <FormMessage ok={state.ok} message={state.message} />
     </form>

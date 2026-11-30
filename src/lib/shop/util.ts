@@ -24,11 +24,19 @@ export function orderTotals(
   lines: { unitPriceCents: number; quantity: number }[],
   shippingCents: number,
   freeShippingFromCents: number | null,
+  discountCents = 0,
 ) {
   const subtotalCents = lines.reduce((n, l) => n + l.unitPriceCents * l.quantity, 0)
+  const discount = Math.max(0, Math.min(subtotalCents, discountCents))
+  const afterDiscount = subtotalCents - discount
   const shipping =
-    freeShippingFromCents !== null && subtotalCents >= freeShippingFromCents ? 0 : shippingCents
-  return { subtotalCents, shippingCents: shipping, totalCents: subtotalCents + shipping }
+    freeShippingFromCents !== null && afterDiscount >= freeShippingFromCents ? 0 : shippingCents
+  return {
+    subtotalCents,
+    discountCents: discount,
+    shippingCents: shipping,
+    totalCents: afterDiscount + shipping,
+  }
 }
 
 export const slugify = (s: string) =>
@@ -43,52 +51,109 @@ export const slugify = (s: string) =>
 
 /** Factual categories only (no prices): the owner sets prices and durations in the admin. */
 export const REPAIR_DEVICES = [
-  { slug: 'game-boy', name: 'Game Boy (original, DMG)' },
-  { slug: 'game-boy-pocket', name: 'Game Boy Pocket' },
-  { slug: 'game-boy-light', name: 'Game Boy Light' },
-  { slug: 'game-boy-color', name: 'Game Boy Color' },
-  { slug: 'cartridge', name: 'Game Boy / Game Boy Color cartridge' },
+  { slug: 'iphone', name: 'iPhone', group: 'phone' },
+  { slug: 'samsung', name: 'Samsung Galaxy', group: 'phone' },
+  { slug: 'ipad', name: 'iPad', group: 'tablet' },
+  { slug: 'macbook', name: 'MacBook', group: 'laptop' },
+  { slug: 'playstation', name: 'PlayStation', group: 'console' },
+  { slug: 'xbox', name: 'Xbox', group: 'console' },
+  { slug: 'nintendo-switch', name: 'Nintendo Switch', group: 'console' },
+  { slug: 'game-boy', name: 'Game Boy (origineel, DMG)', group: 'retro' },
+  { slug: 'game-boy-pocket', name: 'Game Boy Pocket', group: 'retro' },
+  { slug: 'game-boy-light', name: 'Game Boy Light', group: 'retro' },
+  { slug: 'game-boy-color', name: 'Game Boy Color', group: 'retro' },
+  { slug: 'cartridge', name: 'Game Boy-cartridge', group: 'retro' },
 ] as const
 
-export const REPAIR_ISSUES = [
+const MOBILE = ['iphone', 'samsung', 'ipad', 'macbook', 'nintendo-switch']
+const GB = ['game-boy', 'game-boy-pocket', 'game-boy-light', 'game-boy-color']
+const CONSOLES = ['playstation', 'xbox', 'nintendo-switch']
+
+export const REPAIR_ISSUES: {
+  slug: string
+  name: string
+  description: string
+  appliesTo: string[] | null
+}[] = [
   {
     slug: 'screen',
-    name: 'Screen or screen lens',
-    description: 'Cracked or scratched lens, missing lines, dim or dead display.',
+    name: 'Scherm vervangen',
+    description: 'Gebarsten, gekrast of zwart scherm, strepen of geen beeld.',
+    appliesTo: [...MOBILE.slice(0, 4), 'nintendo-switch', ...GB],
   },
   {
     slug: 'battery',
-    name: 'Battery compartment & power',
-    description: 'Corroded contacts, no power, switch or power jack problems.',
+    name: 'Batterij vervangen',
+    description: 'Batterij loopt snel leeg, zwelt op of het apparaat gaat niet aan.',
+    appliesTo: [...MOBILE, ...GB],
+  },
+  {
+    slug: 'charging-port',
+    name: 'Oplaadpoort repareren',
+    description: 'Laadt niet of alleen in één stand, losse of vuile poort.',
+    appliesTo: MOBILE,
+  },
+  {
+    slug: 'water-damage',
+    name: 'Waterschade',
+    description: 'Apparaat nat geworden of gaat niet meer aan na vocht.',
+    appliesTo: MOBILE,
+  },
+  {
+    slug: 'hdmi',
+    name: 'HDMI-poort repareren',
+    description: 'Geen beeld op de tv, beschadigde of losse HDMI-poort.',
+    appliesTo: CONSOLES,
+  },
+  {
+    slug: 'controller',
+    name: 'Controller repareren',
+    description: 'Drift, knoppen of triggers die niet werken, laadproblemen.',
+    appliesTo: CONSOLES,
   },
   {
     slug: 'buttons',
-    name: 'Buttons',
-    description: 'Sticky, unresponsive or missing buttons and membranes.',
+    name: 'Knoppen',
+    description: 'Plakkende, slecht reagerende of ontbrekende knoppen.',
+    appliesTo: GB,
   },
   {
     slug: 'sound',
-    name: 'Sound',
-    description: 'No sound, crackling speaker or broken headphone jack.',
+    name: 'Geluid',
+    description: 'Geen geluid, krakende speaker of kapotte koptelefoonaansluiting.',
+    appliesTo: GB,
   },
   {
     slug: 'connector',
-    name: 'Cartridge slot or link port',
-    description: 'Games do not load reliably, damaged connector or link port.',
+    name: 'Cartridgeslot of linkpoort',
+    description: 'Spellen laden niet goed, beschadigde connector of linkpoort.',
+    appliesTo: GB,
   },
   {
     slug: 'save-battery',
-    name: 'Cartridge save battery',
-    description: 'Save files are lost: the save battery in a cartridge is empty.',
+    name: 'Save-batterij cartridge',
+    description: 'Opgeslagen spellen verdwijnen: de batterij in de cartridge is leeg.',
+    appliesTo: ['cartridge'],
   },
   {
     slug: 'software',
-    name: 'Game will not start',
-    description: 'Freezes, glitches or a cartridge that does not boot.',
+    name: 'Spel start niet',
+    description: 'Vastlopers, glitches of een cartridge die niet opstart.',
+    appliesTo: ['cartridge'],
   },
   {
     slug: 'other',
-    name: 'Something else',
-    description: 'Describe the problem and we will take a look.',
+    name: 'Overige reparaties',
+    description: 'Beschrijf het probleem, dan kijken we ernaar.',
+    appliesTo: null,
   },
-] as const
+]
+
+/** Discount for a subtotal; never more than the subtotal itself. */
+export function discountFor(
+  code: { kind: 'percent' | 'fixed'; value: number },
+  subtotalCents: number,
+): number {
+  const raw = code.kind === 'percent' ? Math.round((subtotalCents * code.value) / 100) : code.value
+  return Math.max(0, Math.min(subtotalCents, raw))
+}

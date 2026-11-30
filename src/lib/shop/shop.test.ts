@@ -6,6 +6,9 @@ import { checkoutAvailability, repairAvailability } from './availability'
 import { memoryShopStore, resetMemoryShop } from './memory-store'
 import { mollieClient } from './mollie'
 import { syncPayment } from './payments'
+import { filterProducts } from './catalog'
+import { DEMO_PRODUCTS } from './demo'
+import { evaluateDiscount } from './discounts'
 import { checkoutSchema, repairSchema } from './schemas'
 import {
   estimateFor,
@@ -43,14 +46,25 @@ describe('orderTotals', () => {
   it('adds shipping below the free threshold', () => {
     expect(orderTotals(lines, 495, null)).toEqual({
       subtotalCents: 5900,
+      discountCents: 0,
       shippingCents: 495,
       totalCents: 6395,
     })
     expect(orderTotals(lines, 495, 5000)).toEqual({
       subtotalCents: 5900,
+      discountCents: 0,
       shippingCents: 0,
       totalCents: 5900,
     })
+  })
+  it('applies a discount before the free-shipping threshold and never below zero', () => {
+    expect(orderTotals(lines, 495, 5000, 1000)).toEqual({
+      subtotalCents: 5900,
+      discountCents: 1000,
+      shippingCents: 495,
+      totalCents: 5395,
+    })
+    expect(orderTotals(lines, 495, null, 99999).totalCents).toBe(495)
   })
 })
 
@@ -164,6 +178,10 @@ describe('payments (memory store + fake Mollie)', () => {
       name: 'P',
       description: '',
       categoryId: null,
+      brand: null,
+      compareAtCents: null,
+      badge: null,
+      featured: false,
       priceCents: 2450,
       stock: 1,
       condition: 'used',
@@ -180,6 +198,8 @@ describe('payments (memory store + fake Mollie)', () => {
         address: { street: 's', houseNumber: '1', postalCode: '1234 AB', city: 'c', country: 'NL' },
         items: [{ productId: saved.data.id, name: 'P', unitPriceCents: 2450, quantity: 1 }],
         subtotalCents: 2450,
+        discountCode: null,
+        discountCents: 0,
         shippingCents: 0,
         totalCents: 2450,
       },
@@ -230,6 +250,10 @@ describe('payments (memory store + fake Mollie)', () => {
       name: 'P',
       description: '',
       categoryId: null,
+      brand: null,
+      compareAtCents: null,
+      badge: null,
+      featured: false,
       priceCents: 2450,
       stock: 0,
       condition: 'used',
@@ -251,15 +275,68 @@ describe('payments (memory store + fake Mollie)', () => {
 describe('migration parity', () => {
   it('seeds the same repair devices and problems as the app', () => {
     const dir = join(process.cwd(), 'supabase/migrations')
-    const sql = readFileSync(
-      join(
-        dir,
-        readdirSync(dir).find((f) => f.endsWith('_shop_and_repairs.sql'))!,
-      ),
-      'utf8',
-    )
-    for (const d of REPAIR_DEVICES) expect(sql).toContain(`('${d.slug}', '${d.name}'`)
-    for (const i of REPAIR_ISSUES)
+    const sql = readdirSync(dir)
+      .filter((f) => f.endsWith('.sql'))
+      .map((f) => readFileSync(join(dir, f), 'utf8'))
+      .join('\n')
+    for (const d of REPAIR_DEVICES) {
+      expect(sql).toContain(`'${d.slug}'`)
+      expect(sql).toContain(`'${d.name}'`)
+    }
+    for (const i of REPAIR_ISSUES) {
       expect(sql).toContain(`('${i.slug}', '${i.name}', '${i.description}'`)
+    }
+  })
+})
+
+describe('discount codes', () => {
+  const base = {
+    id: 'd',
+    code: 'WELKOM10',
+    kind: 'percent' as const,
+    value: 10,
+    minOrderCents: 0,
+    startsAt: null,
+    endsAt: null,
+    maxUses: null,
+    uses: 0,
+    active: true,
+    createdAt: '2026-01-01T00:00:00Z',
+  }
+  const now = new Date('2026-06-01T12:00:00Z')
+  it('computes percentage and fixed discounts, capped at the subtotal', () => {
+    expect(evaluateDiscount(base, 10000, now)).toEqual({ ok: true, cents: 1000, code: 'WELKOM10' })
+    expect(evaluateDiscount({ ...base, kind: 'fixed', value: 2500 }, 2000, now)).toMatchObject({
+      cents: 2000,
+    })
+  })
+  it('refuses unknown, inactive, expired, exhausted or too-small orders', () => {
+    expect(evaluateDiscount(null, 1000, now).ok).toBe(false)
+    expect(evaluateDiscount({ ...base, active: false }, 1000, now).ok).toBe(false)
+    expect(evaluateDiscount({ ...base, endsAt: '2026-05-01T00:00:00Z' }, 1000, now).ok).toBe(false)
+    expect(evaluateDiscount({ ...base, startsAt: '2026-07-01T00:00:00Z' }, 1000, now).ok).toBe(
+      false,
+    )
+    expect(evaluateDiscount({ ...base, maxUses: 3, uses: 3 }, 1000, now).ok).toBe(false)
+    expect(evaluateDiscount({ ...base, minOrderCents: 5000 }, 1000, now).ok).toBe(false)
+  })
+})
+
+describe('catalogue filters and demo products', () => {
+  it('filters by brand, category and price and sorts by popularity', () => {
+    const q = { sort: 'popular' as const, page: 1, pageSize: 50 }
+    const sony = filterProducts(DEMO_PRODUCTS, { ...q, brand: 'sony' }).items
+    expect(sony.length).toBeGreaterThan(0)
+    expect(sony.every((p) => p.brand === 'Sony')).toBe(true)
+    const cheap = filterProducts(DEMO_PRODUCTS, { ...q, maxPriceCents: 10000 }).items
+    expect(cheap.every((p) => p.priceCents <= 10000)).toBe(true)
+    const consoles = filterProducts(DEMO_PRODUCTS, { ...q, category: 'consoles' }).items
+    expect(consoles.every((p) => p.categorySlug === 'consoles')).toBe(true)
+    expect(filterProducts(DEMO_PRODUCTS, q).items[0].featured).toBe(true)
+  })
+  it('demo products can never be bought', () => {
+    expect(
+      DEMO_PRODUCTS.every((p) => p.demo && p.stock === 0 && !p.id.match(/^[0-9a-f-]{36}$/)),
+    ).toBe(true)
   })
 })

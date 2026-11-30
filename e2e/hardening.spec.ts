@@ -5,10 +5,10 @@ const PASSWORD = 'press-start-123'
 async function signUp(page: Page) {
   const email = `h-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.test`
   await page.goto('/login?mode=signup')
-  await page.getByRole('tab', { name: 'New save file' }).click()
+  await page.getByRole('tab', { name: 'Account aanmaken' }).click()
   await page.getByLabel('E-mail').fill(email)
-  await page.getByLabel('Password').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Create save file' }).click()
+  await page.getByLabel('Wachtwoord').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Account aanmaken' }).click()
   await expect(page).toHaveURL(/\/collection$/)
   return email
 }
@@ -93,7 +93,7 @@ test('data export and account deletion', async ({ page }) => {
   await page.goto('/settings')
   await expect(page).toHaveURL(/\/login/)
   await page.getByLabel('E-mail').fill(email)
-  await page.getByLabel('Password').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Continue' }).click()
-  await expect(page.getByText('Wrong e-mail or password.')).toBeVisible()
+  await page.getByLabel('Wachtwoord').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Inloggen' }).click()
+  await expect(page.getByText('Onjuist e-mailadres of wachtwoord.')).toBeVisible()
 })

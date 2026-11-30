@@ -24,7 +24,7 @@ export function Logo({ className }: { className?: string }) {
       href="/"
       className={cn('group inline-flex min-h-11 shrink-0 items-center gap-2.5', className)}
     >
-      <span className="relative grid size-9 place-items-center rounded-xl border border-glass-border bg-surface-2/80 shadow-[0_0_24px_-6px_rgb(139_92_246/0.6)] transition-shadow duration-300 group-hover:shadow-[0_0_30px_-4px_rgb(34_211_238/0.7)]">
+      <span className="relative grid size-9 place-items-center rounded-xl border border-glass-border bg-surface-2/80 shadow-[0_0_24px_-6px_rgb(120_0_255/0.6)] transition-shadow duration-300 group-hover:shadow-[0_0_30px_-4px_rgb(34_211_238/0.7)]">
         <LogoMark className="h-[1.375rem] w-[1.125rem]" />
       </span>
       <span className="font-pixel text-[0.75rem] leading-none tracking-tight">

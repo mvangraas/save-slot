@@ -8,17 +8,17 @@ import { ClearCart } from '@/components/shop/ClearCart'
 import { LcdPanel } from '@/components/retro/LcdPanel'
 import { LoadingState } from '@/components/retro/LoadingState'
 import { PixelButton } from '@/components/retro/PixelButton'
-import { formatEuro } from '@/lib/format'
+import { formatPrice } from '@/lib/format'
 import { getShopStore } from '@/lib/shop'
 import { getMollie, syncPayment } from '@/lib/shop/payments'
 import { orderStatusLabel, type Order } from '@/lib/shop/types'
 import { hashToken, isReference } from '@/lib/shop/util'
 
-export const metadata: Metadata = { title: 'Your order', robots: { index: false } }
+export const metadata: Metadata = { title: 'Je bestelling', robots: { index: false } }
 
 export default function OrderPage(props: PageProps<'/shop/order/[number]'>) {
   return (
-    <Suspense fallback={<LoadingState label="Checking your order" />}>
+    <Suspense fallback={<LoadingState label="Bestelling controleren" />}>
       <OrderBody {...props} />
     </Suspense>
   )
@@ -49,27 +49,31 @@ async function OrderBody({ params, searchParams }: PageProps<'/shop/order/[numbe
       {paid ? <ClearCart /> : null}
       <LcdPanel as="section" aria-labelledby="order-title" screenClassName="text-center">
         <h1 id="order-title" className="font-heading text-xl leading-tight">
-          {paid ? 'ORDER CONFIRMED' : failed ? 'PAYMENT NOT COMPLETED' : 'WAITING FOR PAYMENT'}
+          {paid
+            ? 'BESTELLING BEVESTIGD'
+            : failed
+              ? 'BETALING NIET VOLTOOID'
+              : 'WACHTEN OP BETALING'}
         </h1>
         <p className="mt-3 text-sm">
-          Order number <strong className="font-mono">{order.number}</strong>
+          Bestelnummer <strong className="font-mono">{order.number}</strong>
         </p>
         <p className="mt-2 text-sm">
           {paid
-            ? 'Thank you! We received your payment and will prepare your order.'
+            ? 'Bedankt! We hebben je betaling ontvangen en maken je bestelling klaar.'
             : failed
-              ? 'The payment was cancelled or did not go through. Nothing has been charged.'
-              : 'We have not received confirmation of your payment yet. This page updates when you reload it.'}
+              ? 'De betaling is geannuleerd of niet gelukt. Er is niets afgeschreven.'
+              : 'We hebben nog geen bevestiging van je betaling. Vernieuw deze pagina om de status te zien.'}
         </p>
         <p className="mt-2 text-xs">
-          Keep this page’s link: it is the only way to view this order without an account.
+          Bewaar de link van deze pagina: zo bekijk je deze bestelling ook zonder account.
         </p>
         {failed ? (
           <form action={retryPaymentAction} className="mt-4">
             <input type="hidden" name="number" value={order.number} />
             <input type="hidden" name="t" value={token} />
             <PixelButton type="submit" variant="screen">
-              Try paying again
+              Opnieuw betalen
             </PixelButton>
           </form>
         ) : null}
@@ -88,33 +92,39 @@ async function OrderBody({ params, searchParams }: PageProps<'/shop/order/[numbe
               <span>
                 {i.quantity} × {i.name}
               </span>
-              <span className="font-mono">{formatEuro(i.unitPriceCents * i.quantity)}</span>
+              <span className="font-mono">{formatPrice(i.unitPriceCents * i.quantity)}</span>
             </li>
           ))}
         </ul>
         <dl className="space-y-1 border-t border-line pt-3 text-sm">
+          {order.discountCents > 0 ? (
+            <div className="flex justify-between text-success">
+              <dt>Korting{order.discountCode ? ` (${order.discountCode})` : ''}</dt>
+              <dd className="font-mono">− {formatPrice(order.discountCents)}</dd>
+            </div>
+          ) : null}
           <div className="flex justify-between">
-            <dt>Shipping</dt>
+            <dt>Verzendkosten</dt>
             <dd className="font-mono">
-              {order.shippingCents === 0 ? 'Free' : formatEuro(order.shippingCents)}
+              {order.shippingCents === 0 ? 'Gratis' : formatPrice(order.shippingCents)}
             </dd>
           </div>
-          <div className="flex justify-between font-display uppercase">
-            <dt>Total</dt>
-            <dd className="font-mono">{formatEuro(order.totalCents)}</dd>
+          <div className="flex justify-between font-semibold">
+            <dt>Totaal</dt>
+            <dd className="font-mono">{formatPrice(order.totalCents)}</dd>
           </div>
         </dl>
         <p className="text-sm text-fg-muted">
-          Shipping to: {order.name}, {order.address.street} {order.address.houseNumber},{' '}
+          Bezorgadres: {order.name}, {order.address.street} {order.address.houseNumber},{' '}
           {order.address.postalCode} {order.address.city}, {order.address.country}
         </p>
       </section>
       <p className="text-sm">
-        Questions?{' '}
-        <Link href="/contact" className="underline">
-          Contact us
+        Vragen?{' '}
+        <Link href="/contact" className="text-primary-soft underline">
+          Neem contact op
         </Link>{' '}
-        and mention your order number.
+        en vermeld je bestelnummer.
       </p>
     </div>
   )

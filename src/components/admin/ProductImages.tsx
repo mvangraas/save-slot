@@ -16,7 +16,7 @@ export function ProductImages({ product }: { product: Product }) {
       aria-labelledby="images-title"
       className="space-y-3 rounded-2xl border border-glass-border bg-surface p-5"
     >
-      <h2 id="images-title" className="font-display text-sm uppercase">
+      <h2 id="images-title" className="font-heading text-lg">
         Photos ({product.images.length}/8)
       </h2>
       {product.images.length > 0 ? (
@@ -39,13 +39,13 @@ export function ProductImages({ product }: { product: Product }) {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-fg-muted">No photos yet. The shop shows a placeholder.</p>
+        <p className="text-sm text-fg-muted">Nog geen foto’s. De shop toont een illustratie.</p>
       )}
       {product.images.length < 8 ? (
         <form {...formProps} className="flex flex-wrap items-end gap-3" noValidate>
           <input type="hidden" name="productId" value={product.id} />
           <label className="flex flex-col gap-1 text-sm">
-            <span className="font-display text-xs uppercase">Add photo</span>
+            <span className="text-sm font-medium">Foto toevoegen</span>
             <input
               type="file"
               name="image"
@@ -53,9 +53,9 @@ export function ProductImages({ product }: { product: Product }) {
               className="text-sm"
             />
           </label>
-          <TextField label="Alt text" name="alt" placeholder="What the photo shows" />
+          <TextField label="Alt-tekst" name="alt" placeholder="Wat er op de foto staat" />
           <PixelButton type="submit" size="sm" variant="secondary" disabled={pending}>
-            {pending ? 'Uploading…' : 'Upload'}
+            {pending ? 'Uploaden…' : 'Uploaden'}
           </PixelButton>
           {state.errors?.image ? (
             <p role="alert" className="w-full bg-sticker-red px-3 py-2 text-sm text-white">

@@ -36,7 +36,7 @@ export function PixelProgress({ value, max, label, tone = 'gb', className }: Pro
             'block h-full rounded-full transition-[width] duration-700 ease-out',
             tone === 'gb'
               ? 'bg-linear-90 from-[#65a30d] to-[#a3e635] shadow-[0_0_14px_rgb(163_230_53/0.5)]'
-              : 'bg-linear-90 from-[#7c3aed] to-[#22d3ee] shadow-[0_0_14px_rgb(139_92_246/0.55)]',
+              : 'bg-primary shadow-[0_0_14px_rgb(120_0_255/0.55)]',
           )}
           style={{ width: `${Math.max(pct, value > 0 ? 2 : 0)}%` }}
         />

@@ -7,15 +7,15 @@ import { LcdPanel } from '@/components/retro/LcdPanel'
 import { LoadingState } from '@/components/retro/LoadingState'
 import { getBackend, safeNext } from '@/lib/backend'
 
-export const metadata: Metadata = { title: 'Sign in', robots: { index: false } }
+export const metadata: Metadata = { title: 'Inloggen', robots: { index: false } }
 
 export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
     <div className="mx-auto max-w-md space-y-6">
       <LcdPanel bezelLabel="Player select" scanlines>
-        <h1 className="font-heading text-xl leading-tight sm:text-2xl">PRESS START</h1>
+        <h1 className="font-heading text-xl leading-tight sm:text-2xl">Inloggen</h1>
         <p className="mt-2 text-sm">
-          Sign in to keep your collection, wishlist and memories in one save file.
+          Log in voor je bestellingen, reparaties en je Game Boy-collectie in één account.
         </p>
       </LcdPanel>
       <Suspense fallback={<LoadingState />}>
@@ -36,7 +36,7 @@ async function LoginBody({ searchParams }: { searchParams: PageProps<'/login'>['
       <EmptyState
         title="SIGN-IN NOT CONNECTED"
         description={
-          <p>Accounts need the Supabase settings. Browsing the game database works without them.</p>
+          <p>Accounts werken pas als Supabase is ingesteld. Rondkijken kan zonder account.</p>
         }
       />
     )
@@ -46,7 +46,7 @@ async function LoginBody({ searchParams }: { searchParams: PageProps<'/login'>['
     <div className="rounded-xl bg-surface p-5 sm:p-6">
       {params.error === 'link' ? (
         <p role="alert" className="mb-4 bg-sticker-red px-3 py-2 font-display text-sm text-white">
-          That link has expired or was already used. Try again.
+          Die link is verlopen of al gebruikt. Probeer het opnieuw.
         </p>
       ) : null}
       <AuthForms

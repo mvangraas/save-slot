@@ -4,12 +4,12 @@ import { expect, test, type Page } from '@playwright/test'
 const PASSWORD = 'press-start-123'
 async function signUp(page: Page) {
   await page.goto('/login?mode=signup')
-  await page.getByRole('tab', { name: 'New save file' }).click()
+  await page.getByRole('tab', { name: 'Account aanmaken' }).click()
   await page
     .getByLabel('E-mail')
     .fill(`p-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.test`)
-  await page.getByLabel('Password').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Create save file' }).click()
+  await page.getByLabel('Wachtwoord').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Account aanmaken' }).click()
   await expect(page).toHaveURL(/\/collection$/)
 }
 async function addCopy(page: Page, slug: string) {

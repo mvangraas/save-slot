@@ -1,8 +1,11 @@
 import 'server-only'
 import { randomUUID } from 'node:crypto'
 import { extFor } from '@/lib/backend/limits'
+import { brandsOf, filterProducts } from './catalog'
+import { groupCustomers } from './customers'
 import type {
   Category,
+  DiscountCode,
   NewOrder,
   NewRepair,
   Order,
@@ -10,7 +13,6 @@ import type {
   Photo,
   Product,
   ProductInput,
-  ProductQuery,
   RepairCatalog,
   RepairNote,
   RepairPrice,
@@ -24,7 +26,7 @@ import { estimateFor, referenceNumber, REPAIR_DEVICES, REPAIR_ISSUES } from './u
  * In-process shop storage for local development and e2e tests only (never production: the
  * backend selector refuses it there). Starts with an empty catalogue, like production.
  */
-type ProductRow = Omit<Product, 'categoryName' | 'images'> & {
+type ProductRow = Omit<Product, 'categoryName' | 'categorySlug' | 'images'> & {
   images: { id: string; path: string; alt: string | null }[]
 }
 type State = {
@@ -35,6 +37,7 @@ type State = {
   catalog: RepairCatalog
   repairs: (RepairRequest & { tokenHash: string })[]
   notes: Map<string, RepairNote[]>
+  discounts: DiscountCode[]
 }
 
 const g = globalThis as unknown as { __saveslotShop?: State }
@@ -48,6 +51,7 @@ const fresh = (): State => ({
       id: `dev:${d.slug}`,
       slug: d.slug,
       name: d.name,
+      group: d.group,
       sort: i,
     })),
     issues: REPAIR_ISSUES.map((x, i) => ({ id: `iss:${x.slug}`, ...x, sort: i })),
@@ -55,6 +59,7 @@ const fresh = (): State => ({
   },
   repairs: [],
   notes: new Map(),
+  discounts: [],
 })
 const s: State = (g.__saveslotShop ??= fresh())
 
@@ -65,23 +70,13 @@ export function resetMemoryShop() {
 const imageUrl = (path: string) => `/shop/image?path=${encodeURIComponent(path)}`
 
 function hydrate(p: ProductRow): Product {
+  const cat = s.categories.find((c) => c.id === p.categoryId)
   return {
     ...p,
-    categoryName: s.categories.find((c) => c.id === p.categoryId)?.name ?? null,
+    categoryName: cat?.name ?? null,
+    categorySlug: cat?.slug ?? null,
     images: p.images.map((i) => ({ ...i, url: imageUrl(i.path) })),
   }
-}
-
-const norm = (v: string) => v.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
-
-function sortProducts(list: Product[], sort: ProductQuery['sort']) {
-  const by = {
-    newest: (a: Product, b: Product) => b.createdAt.localeCompare(a.createdAt),
-    price_asc: (a: Product, b: Product) => a.priceCents - b.priceCents,
-    price_desc: (a: Product, b: Product) => b.priceCents - a.priceCents,
-    name: (a: Product, b: Product) => a.name.localeCompare(b.name),
-  }[sort]
-  return [...list].sort(by)
 }
 
 const ok = <T>(data: T) => ({ ok: true as const, data })
@@ -92,18 +87,11 @@ export const memoryShopStore: ShopStore = {
     return [...s.categories].sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name))
   },
   async listProducts(q, opts) {
-    const words = q.q ? norm(q.q).split(/\s+/).filter(Boolean) : []
-    const cat = q.category ? s.categories.find((c) => c.slug === q.category) : undefined
-    let list = s.products
-      .filter((p) => opts?.includeInactive || p.active)
-      .filter((p) => !q.category || p.categoryId === cat?.id)
-      .filter((p) => !q.condition || p.condition === q.condition)
-      .filter((p) => !q.inStock || p.stock > 0)
-      .filter((p) => words.every((w) => norm(`${p.name} ${p.description}`).includes(w)))
-      .map(hydrate)
-    list = sortProducts(list, q.sort)
-    const start = (q.page - 1) * q.pageSize
-    return { items: list.slice(start, start + q.pageSize), total: list.length }
+    const list = s.products.filter((p) => opts?.includeInactive || p.active).map(hydrate)
+    return filterProducts(list, q)
+  },
+  async listBrands() {
+    return brandsOf(s.products.filter((p) => p.active).map(hydrate))
   },
   async getProduct(slug, opts) {
     const p = s.products.find((x) => x.slug === slug && (opts?.includeInactive || x.active))
@@ -118,16 +106,17 @@ export const memoryShopStore: ShopStore = {
   },
   async saveProduct(id, input: ProductInput) {
     if (s.products.some((p) => p.slug === input.slug && p.id !== id)) {
-      return fail('That URL slug is already used by another product.')
+      return fail('Deze URL-slug wordt al door een ander product gebruikt.')
     }
     if (id) {
       const row = s.products.find((p) => p.id === id)
-      if (!row) return fail('Product not found.')
+      if (!row) return fail('Product niet gevonden.')
       Object.assign(row, input)
       return ok({ id })
     }
     const row: ProductRow = {
       ...input,
+      soldCount: 0,
       id: randomUUID(),
       images: [],
       createdAt: new Date().toISOString(),
@@ -137,7 +126,7 @@ export const memoryShopStore: ShopStore = {
   },
   async deleteProduct(id) {
     const row = s.products.find((p) => p.id === id)
-    if (!row) return fail('Product not found.')
+    if (!row) return fail('Product niet gevonden.')
     for (const i of row.images) s.files.delete(`product:${i.path}`)
     s.products = s.products.filter((p) => p.id !== id)
     // Order lines keep their name/price snapshot.
@@ -152,8 +141,8 @@ export const memoryShopStore: ShopStore = {
   },
   async addProductImage(productId, photo, alt) {
     const row = s.products.find((p) => p.id === productId)
-    if (!row) return fail('Product not found.')
-    if (row.images.length >= 8) return fail('Max 8 images per product.')
+    if (!row) return fail('Product niet gevonden.')
+    if (row.images.length >= 8) return fail('Maximaal 8 foto’s per product.')
     const path = `${productId}/${randomUUID()}.${extFor(photo.contentType)}`
     s.files.set(`product:${path}`, photo)
     row.images.push({ id: randomUUID(), path, alt })
@@ -168,7 +157,7 @@ export const memoryShopStore: ShopStore = {
         return ok(undefined)
       }
     }
-    return fail('Image not found.')
+    return fail('Foto niet gevonden.')
   },
   async readProductImage(path) {
     return s.files.get(`product:${path}`) ?? null
@@ -209,16 +198,23 @@ export const memoryShopStore: ShopStore = {
     for (const it of o.items) {
       const p = s.products.find((x) => x.id === it.productId)
       if (!p || p.stock < it.quantity) short.push(it.name)
-      if (p) p.stock = Math.max(0, p.stock - it.quantity)
+      if (p) {
+        p.stock = Math.max(0, p.stock - it.quantity)
+        p.soldCount += it.quantity
+      }
+    }
+    if (o.discountCode) {
+      const d = s.discounts.find((x) => x.code === o.discountCode)
+      if (d) d.uses += 1
     }
     o.status = 'paid'
     o.paidAt = new Date().toISOString()
-    o.needsAttention = short.length ? `Not enough stock for: ${short.join(', ')}` : null
+    o.needsAttention = short.length ? `Onvoldoende voorraad voor: ${short.join(', ')}` : null
     return { alreadyPaid: false, shortage: o.needsAttention }
   },
   async setOrderStatus(orderId, status) {
     const o = s.orders.find((x) => x.id === orderId)
-    if (!o) return fail('Order not found.')
+    if (!o) return fail('Bestelling niet gevonden.')
     o.status = status
     return ok(undefined)
   },
@@ -230,6 +226,39 @@ export const memoryShopStore: ShopStore = {
   },
   async getOrder(id) {
     return s.orders.find((o) => o.id === id) ?? null
+  },
+  async listCustomers(limit) {
+    return groupCustomers(s.orders).slice(0, limit)
+  },
+  async listDiscounts() {
+    return [...s.discounts].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  },
+  async getDiscountByCode(code) {
+    return s.discounts.find((d) => d.code === code.toUpperCase()) ?? null
+  },
+  async saveDiscount(id, input) {
+    if (s.discounts.some((d) => d.code === input.code && d.id !== id)) {
+      return fail('Deze kortingscode bestaat al.')
+    }
+    if (id) {
+      const row = s.discounts.find((d) => d.id === id)
+      if (!row) return fail('Kortingscode niet gevonden.')
+      Object.assign(row, input)
+      return ok({ id })
+    }
+    const row: DiscountCode = {
+      ...input,
+      id: randomUUID(),
+      uses: 0,
+      createdAt: new Date().toISOString(),
+    }
+    s.discounts.push(row)
+    return ok({ id: row.id })
+  },
+  async deleteDiscount(id) {
+    if (!s.discounts.some((d) => d.id === id)) return fail('Kortingscode niet gevonden.')
+    s.discounts = s.discounts.filter((d) => d.id !== id)
+    return ok(undefined)
   },
 
   async repairCatalog() {
@@ -245,7 +274,7 @@ export const memoryShopStore: ShopStore = {
   async createRepair(input: NewRepair, photos, tokenHash) {
     const device = s.catalog.devices.find((d) => d.id === input.deviceId)
     const issue = s.catalog.issues.find((i) => i.id === input.issueId)
-    if (!device || !issue) return fail('Choose a device and a problem.')
+    if (!device || !issue) return fail('Kies een apparaat en een probleem.')
     let number = referenceNumber('RS')
     while (s.repairs.some((r) => r.number === number)) number = referenceNumber('RS')
     const id = randomUUID()
@@ -287,7 +316,7 @@ export const memoryShopStore: ShopStore = {
   },
   async updateRepairStatus(id, status: RepairStatus, note) {
     const r = s.repairs.find((x) => x.id === id)
-    if (!r) return fail('Repair not found.')
+    if (!r) return fail('Reparatie niet gevonden.')
     const now = new Date().toISOString()
     r.status = status
     r.updatedAt = now
@@ -296,13 +325,13 @@ export const memoryShopStore: ShopStore = {
   },
   async setRepairFinalPrice(id, cents) {
     const r = s.repairs.find((x) => x.id === id)
-    if (!r) return fail('Repair not found.')
+    if (!r) return fail('Reparatie niet gevonden.')
     r.finalPriceCents = cents
     r.updatedAt = new Date().toISOString()
     return ok(undefined)
   },
   async addRepairNote(id, body, author) {
-    if (!s.repairs.some((r) => r.id === id)) return fail('Repair not found.')
+    if (!s.repairs.some((r) => r.id === id)) return fail('Reparatie niet gevonden.')
     const list = s.notes.get(id) ?? []
     list.push({ id: randomUUID(), body, author, createdAt: new Date().toISOString() })
     s.notes.set(id, list)

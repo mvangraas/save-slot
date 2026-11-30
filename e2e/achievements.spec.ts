@@ -3,12 +3,12 @@ import { expect, test, type Page } from '@playwright/test'
 
 async function signUp(page: Page) {
   await page.goto('/login?mode=signup')
-  await page.getByRole('tab', { name: 'New save file' }).click()
+  await page.getByRole('tab', { name: 'Account aanmaken' }).click()
   await page
     .getByLabel('E-mail')
     .fill(`a-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.test`)
-  await page.getByLabel('Password').fill('press-start-123')
-  await page.getByRole('button', { name: 'Create save file' }).click()
+  await page.getByLabel('Wachtwoord').fill('press-start-123')
+  await page.getByRole('button', { name: 'Account aanmaken' }).click()
   await expect(page).toHaveURL(/\/collection$/)
 }
 
@@ -62,8 +62,8 @@ test('full loop: search → add → completion → wishlist → GOT IT → achie
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   expect(axe.violations).toEqual([])
 
-  // Home lists them under recent achievements
-  await page.goto('/')
+  // The account page lists them under recent achievements
+  await page.goto('/account')
   await expect(page.getByRole('heading', { name: 'Recent achievements' })).toBeVisible()
 })
 
@@ -86,13 +86,13 @@ test('404 is a GAME OVER screen', async ({ page }) => {
 
 test('sound effects are off by default and can be switched on', async ({ page }) => {
   await page.goto('/')
-  const toggle = page.getByRole('switch', { name: 'Sound effects' })
+  const toggle = page.getByRole('switch', { name: 'Geluidseffecten' })
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-checked', 'true')
   await expect(page.locator('html')).toHaveAttribute('data-sound', 'on')
   await page.reload()
-  await expect(page.getByRole('switch', { name: 'Sound effects' })).toHaveAttribute(
+  await expect(page.getByRole('switch', { name: 'Geluidseffecten' })).toHaveAttribute(
     'aria-checked',
     'true',
   )

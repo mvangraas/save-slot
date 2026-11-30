@@ -3,9 +3,17 @@
 export const PRODUCT_CONDITIONS = ['new', 'used', 'refurbished'] as const
 export type ProductCondition = (typeof PRODUCT_CONDITIONS)[number]
 export const productConditionLabel: Record<ProductCondition, string> = {
-  new: 'New',
-  used: 'Used',
+  new: 'Nieuw',
+  used: 'Gebruikt',
   refurbished: 'Refurbished',
+}
+
+export const PRODUCT_BADGES = ['new', 'popular', 'sale'] as const
+export type ProductBadge = (typeof PRODUCT_BADGES)[number]
+export const productBadgeLabel: Record<ProductBadge, string> = {
+  new: 'Nieuw',
+  popular: 'Populair',
+  sale: 'Aanbieding',
 }
 
 export type Category = { id: string; slug: string; name: string; sort: number }
@@ -19,23 +27,42 @@ export type Product = {
   description: string
   categoryId: string | null
   categoryName: string | null
+  categorySlug: string | null
+  brand: string | null
   priceCents: number
+  /** Original price when on sale (shown struck through). */
+  compareAtCents: number | null
+  badge: ProductBadge | null
+  featured: boolean
+  soldCount: number
   stock: number
   condition: ProductCondition
   specs: { label: string; value: string }[]
   active: boolean
   images: ProductImage[]
   createdAt: string
+  /** Example product shown while the shop has no real products. Never sold. */
+  demo?: boolean
 }
 
-export const PRODUCT_SORTS = ['newest', 'price_asc', 'price_desc', 'name'] as const
+export const PRODUCT_SORTS = ['popular', 'newest', 'price_asc', 'price_desc', 'name'] as const
+export const productSortLabel: Record<(typeof PRODUCT_SORTS)[number], string> = {
+  popular: 'Populariteit',
+  newest: 'Nieuwste',
+  price_asc: 'Prijs laag-hoog',
+  price_desc: 'Prijs hoog-laag',
+  name: 'Naam A-Z',
+}
 export type ProductSort = (typeof PRODUCT_SORTS)[number]
 
 export type ProductQuery = {
   q?: string
   category?: string
+  brand?: string
   condition?: ProductCondition
   inStock?: boolean
+  minPriceCents?: number
+  maxPriceCents?: number
   sort: ProductSort
   page: number
   pageSize: number
@@ -46,7 +73,11 @@ export type ProductInput = {
   name: string
   description: string
   categoryId: string | null
+  brand: string | null
   priceCents: number
+  compareAtCents: number | null
+  badge: ProductBadge | null
+  featured: boolean
   stock: number
   condition: ProductCondition
   specs: { label: string; value: string }[]
@@ -64,13 +95,13 @@ export const ORDER_STATUSES = [
 ] as const
 export type OrderStatus = (typeof ORDER_STATUSES)[number]
 export const orderStatusLabel: Record<OrderStatus, string> = {
-  pending_payment: 'Awaiting payment',
-  paid: 'Paid',
-  processing: 'Being prepared',
-  shipped: 'Shipped',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
-  payment_failed: 'Payment failed',
+  pending_payment: 'Wacht op betaling',
+  paid: 'Betaald',
+  processing: 'Wordt klaargemaakt',
+  shipped: 'Verzonden',
+  completed: 'Afgerond',
+  cancelled: 'Geannuleerd',
+  payment_failed: 'Betaling mislukt',
 }
 
 export type Address = {
@@ -99,6 +130,8 @@ export type Order = {
   status: OrderStatus
   items: OrderItem[]
   subtotalCents: number
+  discountCode: string | null
+  discountCents: number
   shippingCents: number
   totalCents: number
   molliePaymentId: string | null
@@ -124,29 +157,46 @@ export const REPAIR_STATUSES = [
 ] as const
 export type RepairStatus = (typeof REPAIR_STATUSES)[number]
 export const repairStatusLabel: Record<RepairStatus, string> = {
-  received: 'Request received',
-  in_progress: 'Being assessed',
-  waiting_parts: 'Waiting for parts',
-  repairing: 'Repair in progress',
-  done: 'Repair finished',
-  ready_or_shipped: 'Ready for pickup or shipped',
+  received: 'Aanvraag ontvangen',
+  in_progress: 'In behandeling',
+  waiting_parts: 'Wacht op onderdelen',
+  repairing: 'Reparatie bezig',
+  done: 'Reparatie afgerond',
+  ready_or_shipped: 'Klaar om op te halen of verzonden',
 }
 
 export const DELIVERY_METHODS = ['appointment', 'mail_in', 'drop_off'] as const
 export type DeliveryMethod = (typeof DELIVERY_METHODS)[number]
 export const deliveryLabel: Record<DeliveryMethod, string> = {
-  appointment: 'Make an appointment',
-  mail_in: 'Send it by post',
-  drop_off: 'Drop it off in person',
+  appointment: 'Afspraak maken',
+  mail_in: 'Opsturen per post',
+  drop_off: 'Zelf langsbrengen',
 }
 
-export type RepairDevice = { id: string; slug: string; name: string; sort: number }
+export const DEVICE_GROUPS = ['phone', 'tablet', 'laptop', 'console', 'retro'] as const
+export type DeviceGroup = (typeof DEVICE_GROUPS)[number]
+export const deviceGroupLabel: Record<DeviceGroup, string> = {
+  phone: 'Smartphones',
+  tablet: 'Tablets',
+  laptop: 'Laptops',
+  console: 'Spelcomputers',
+  retro: 'Retro & Game Boy',
+}
+export type RepairDevice = {
+  id: string
+  slug: string
+  name: string
+  sort: number
+  group: DeviceGroup
+}
 export type RepairIssue = {
   id: string
   slug: string
   name: string
   description: string
   sort: number
+  /** Device slugs this repair applies to; null = all devices. */
+  appliesTo: string[] | null
 }
 /** Owner-set indication. Null values mean "price/duration on request". */
 export type RepairPrice = {
@@ -216,6 +266,34 @@ export type NewRepair = Pick<
 
 export type Photo = { bytes: Uint8Array; contentType: string }
 
+export type DiscountKind = 'percent' | 'fixed'
+export type DiscountCode = {
+  id: string
+  code: string
+  kind: DiscountKind
+  /** percent: 1..100 · fixed: cents */
+  value: number
+  minOrderCents: number
+  startsAt: string | null
+  endsAt: string | null
+  maxUses: number | null
+  uses: number
+  active: boolean
+  createdAt: string
+}
+export type DiscountInput = Omit<DiscountCode, 'id' | 'uses' | 'createdAt'>
+
+/** A customer as seen from orders (grouped by e-mail). */
+export type Customer = {
+  email: string
+  name: string
+  hasAccount: boolean
+  orders: number
+  paidOrders: number
+  spentCents: number
+  lastOrderAt: string
+}
+
 export type ShopResult<T = void> = { ok: true; data: T } | { ok: false; error: string }
 
 /** Storage for the shop and repair service. All writes are made by trusted server code. */
@@ -233,6 +311,7 @@ export interface ShopStore {
   getProductsByIds(ids: string[]): Promise<Product[]>
   /** Admin: any product, including hidden ones. */
   getProductById(id: string): Promise<Product | null>
+  listBrands(): Promise<string[]>
   // admin: products
   saveProduct(id: string | null, input: ProductInput): Promise<ShopResult<{ id: string }>>
   deleteProduct(id: string): Promise<ShopResult>
@@ -253,6 +332,12 @@ export interface ShopStore {
   setOrderStatus(orderId: string, status: OrderStatus): Promise<ShopResult>
   listOrders(opts: { status?: OrderStatus; limit: number }): Promise<Order[]>
   getOrder(id: string): Promise<Order | null>
+  listCustomers(limit: number): Promise<Customer[]>
+  // discount codes
+  listDiscounts(): Promise<DiscountCode[]>
+  getDiscountByCode(code: string): Promise<DiscountCode | null>
+  saveDiscount(id: string | null, input: DiscountInput): Promise<ShopResult<{ id: string }>>
+  deleteDiscount(id: string): Promise<ShopResult>
   // repairs
   repairCatalog(): Promise<RepairCatalog>
   setRepairPrice(price: RepairPrice): Promise<ShopResult>

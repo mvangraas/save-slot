@@ -1,4 +1,4 @@
-import { formatEuro } from '@/lib/format'
+import { formatPrice } from '@/lib/format'
 import type { RepairPrice } from '@/lib/shop/types'
 
 type Est = Pick<RepairPrice, 'priceFromCents' | 'priceToCents' | 'daysMin' | 'daysMax'> | null
@@ -8,14 +8,14 @@ export function formatEstimate(e: Est) {
     e?.priceFromCents == null
       ? null
       : e.priceToCents != null && e.priceToCents !== e.priceFromCents
-        ? `${formatEuro(e.priceFromCents)} – ${formatEuro(e.priceToCents)}`
-        : `from ${formatEuro(e.priceFromCents)}`
+        ? `${formatPrice(e.priceFromCents)} – ${formatPrice(e.priceToCents)}`
+        : `vanaf ${formatPrice(e.priceFromCents)}`
   const days =
     e?.daysMin == null
       ? null
       : e.daysMax != null && e.daysMax !== e.daysMin
-        ? `${e.daysMin}–${e.daysMax} working days`
-        : `about ${e.daysMin} working day${e.daysMin === 1 ? '' : 's'}`
+        ? `${e.daysMin}–${e.daysMax} werkdagen`
+        : `ongeveer ${e.daysMin} ${e.daysMin === 1 ? 'werkdag' : 'werkdagen'}`
   return { price, days }
 }
 
@@ -24,9 +24,9 @@ export function EstimateText({ estimate }: { estimate: Est }) {
   const { price, days } = formatEstimate(estimate)
   return (
     <span>
-      <strong>Price indication:</strong> {price ?? 'on request'}
+      <strong>Prijsindicatie:</strong> {price ?? 'op aanvraag'}
       {' · '}
-      <strong>Expected time:</strong> {days ?? 'on request'}
+      <strong>Verwachte duur:</strong> {days ?? 'op aanvraag'}
     </span>
   )
 }

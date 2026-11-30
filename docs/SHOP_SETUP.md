@@ -27,6 +27,10 @@ Sign in on the site with that e-mail address and open `/admin`.
 | `SHOP_PHONE`                    | no       |                                                  |
 | `SHOP_SHIPPING_CENTS`           | yes      | e.g. `495` for €4.95                             |
 | `SHOP_FREE_SHIPPING_FROM_CENTS` | no       | e.g. `5000` for free shipping from €50           |
+| `SHOP_INSTAGRAM_URL`            | no       | `https://…` — footer icon only shows when set    |
+| `SHOP_FACEBOOK_URL`             | no       | idem                                             |
+| `SHOP_YOUTUBE_URL`              | no       | idem                                             |
+| `SHOP_TIKTOK_URL`               | no       | idem                                             |
 
 ## 3. Legal texts
 
@@ -43,11 +47,26 @@ checked — do not copy another shop's texts.
 
 ## 5. Supabase
 
-The migration `supabase/migrations/20261013090000_shop_and_repairs.sql` is already applied to the
-Save Slot project. Buckets: `product-images` (public) and `repair-photos` (private).
+The migrations `20261013090000_shop_and_repairs.sql` and `20261201090000_tech_shop.sql` are
+already applied to the Save Slot project (the second one was applied in two parts:
+`tech_shop_schema` and `tech_shop_data`). Buckets: `product-images` (public) and `repair-photos` (private).
 `SUPABASE_SECRET_KEY` must be set (it already is).
 
-## 6. Check
+## 6. Products, example products and discount codes
+
+- Until there is at least one visible product, the shop and homepage show clearly labelled
+  **example products** (`src/lib/shop/demo.ts`). They cannot be added to the cart or ordered and
+  disappear automatically as soon as you publish your first real product.
+- Products without a photo show a brand-free illustration. Upload your own photos in
+  `/admin/products/<id>`; do not use manufacturer press photos unless you are allowed to.
+- Categories `apple`, `gaming`, `consoles` and `retro` exist; the header links use them.
+- Label (Nieuw / Populair / Aanbieding), old price (shown struck through), brand and
+  “uitgelicht op de homepage” are set per product.
+- Discount codes: `/admin/discounts`. A code is checked again at checkout and only counted as
+  used after payment.
+- Repair price indications per device and problem: `/admin/repair-prices`.
+
+## 7. Check
 
 `/admin` shows a setup checklist. When every item is green, checkout and repair intake open.
 Do a test order with a `test_` key before switching to `live_`.

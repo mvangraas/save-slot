@@ -7,16 +7,16 @@ import { EstimateText } from '@/components/repairs/Estimate'
 import { RepairTimeline } from '@/components/repairs/RepairTimeline'
 import { LcdPanel } from '@/components/retro/LcdPanel'
 import { LoadingState } from '@/components/retro/LoadingState'
-import { formatEuro } from '@/lib/format'
+import { formatPrice } from '@/lib/format'
 import { getShopStore } from '@/lib/shop'
 import { deliveryLabel } from '@/lib/shop/types'
 import { hashToken, isReference } from '@/lib/shop/util'
 
-export const metadata: Metadata = { title: 'Your repair', robots: { index: false } }
+export const metadata: Metadata = { title: 'Je reparatie', robots: { index: false } }
 
 export default function RepairStatusPage(props: PageProps<'/repairs/status/[number]'>) {
   return (
-    <Suspense fallback={<LoadingState label="Checking your repair" />}>
+    <Suspense fallback={<LoadingState label="Reparatie controleren" />}>
       <Body {...props} />
     </Suspense>
   )
@@ -36,15 +36,14 @@ async function Body({ params, searchParams }: PageProps<'/repairs/status/[number
     <div className="space-y-8">
       <LcdPanel as="section" aria-labelledby="repair-title" screenClassName="text-center">
         <h1 id="repair-title" className="font-heading text-xl leading-tight">
-          {isNew ? 'REQUEST RECEIVED' : 'YOUR REPAIR'}
+          {isNew ? 'AANVRAAG ONTVANGEN' : 'JE REPARATIE'}
         </h1>
-        <p className="mt-3 text-sm">Your repair number</p>
+        <p className="mt-3 text-sm">Je reparatienummer</p>
         <p className="mt-1 font-heading text-2xl leading-tight">{r.number}</p>
         <p className="mt-3 text-xs">
-          Save this number (or bookmark this page). With it and your e-mail address you can follow
-          the status at{' '}
+          Bewaar dit nummer (of deze pagina). Hiermee en met je e-mailadres volg je de status via{' '}
           <Link href="/repairs/status" className="underline">
-            Track your repair
+            Reparatiestatus
           </Link>
           .
         </p>
@@ -54,32 +53,32 @@ async function Body({ params, searchParams }: PageProps<'/repairs/status/[number
         aria-labelledby="details-title"
         className="space-y-2 rounded-2xl border border-glass-border bg-surface p-5 text-sm"
       >
-        <h2 id="details-title" className="font-display text-sm uppercase">
+        <h2 id="details-title" className="font-heading text-lg">
           {r.deviceName} · {r.issueName}
         </h2>
         <p>{r.description}</p>
         <p>
-          <strong>Delivery:</strong> {deliveryLabel[r.delivery]}
-          {r.preferredDate ? ` · preferred date ${r.preferredDate}` : ''}
+          <strong>Aflevering:</strong> {deliveryLabel[r.delivery]}
+          {r.preferredDate ? ` · gewenste datum ${r.preferredDate}` : ''}
         </p>
         <p>
           {r.finalPriceCents !== null ? (
             <>
-              <strong>Final price:</strong> {formatEuro(r.finalPriceCents)}
+              <strong>Definitieve prijs:</strong> {formatPrice(r.finalPriceCents)}
             </>
           ) : (
             <EstimateText estimate={r.estimate} />
           )}
         </p>
         <p className="text-xs text-fg-muted">
-          An indication is not a quote. We confirm the final price with you before repairing, and
-          you never pay before you agree.
+          Een indicatie is geen offerte. We stemmen de definitieve prijs vóór de reparatie met je af
+          en je betaalt nooit voordat je akkoord bent.
         </p>
       </section>
 
       <section aria-labelledby="progress-title" className="space-y-3">
-        <h2 id="progress-title" className="font-display text-sm uppercase">
-          Progress
+        <h2 id="progress-title" className="font-heading text-lg">
+          Voortgang
         </h2>
         <RepairTimeline status={r.status} events={r.events} />
       </section>

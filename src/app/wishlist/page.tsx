@@ -110,7 +110,7 @@ async function WishlistBody({
               className={cn(
                 'inline-flex min-h-11 items-center px-3 font-display text-xs uppercase',
                 sort === s
-                  ? 'bg-linear-120 from-[#7c3aed] to-[#2563eb] text-white shadow-[0_8px_24px_-10px_rgb(124_58_237/0.8)]'
+                  ? 'bg-primary text-white shadow-[0_8px_24px_-10px_rgb(120_0_255/0.8)]'
                   : 'bg-surface-2 text-fg-muted hover:text-fg',
               )}
             >

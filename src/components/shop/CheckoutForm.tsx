@@ -7,8 +7,9 @@ import { useForm } from '@/components/forms/useForm'
 import { EmptyState } from '@/components/retro/EmptyState'
 import { LoadingState } from '@/components/retro/LoadingState'
 import { PixelButton } from '@/components/retro/PixelButton'
-import { formatEuro } from '@/lib/format'
-import { useCartProducts } from './CartView'
+import { Icon } from '@/components/ui/Icon'
+import { formatPrice } from '@/lib/format'
+import { useCartProducts, useDiscountPreview } from './CartView'
 
 type Props = {
   shippingCents: number
@@ -19,24 +20,26 @@ type Props = {
 
 export function CheckoutForm({ shippingCents, freeShippingFromCents, vatNote, sellerName }: Props) {
   const { lines, rows, subtotal, overStock, loading } = useCartProducts()
+  const { code, res, discountCents } = useDiscountPreview(subtotal)
   const { state, pending, formProps } = useForm(checkoutAction)
 
   if (lines.length === 0) {
     return (
       <EmptyState
-        title="YOUR CART IS EMPTY"
+        title="JE WINKELWAGEN IS LEEG"
         action={
           <PixelButton href="/shop" variant="screen">
-            Browse products
+            Naar de shop
           </PixelButton>
         }
       />
     )
   }
-  if (loading) return <LoadingState label="Loading cart" />
+  if (loading) return <LoadingState label="Winkelwagen laden" />
 
+  const afterDiscount = subtotal - discountCents
   const shipping =
-    freeShippingFromCents !== null && subtotal >= freeShippingFromCents ? 0 : shippingCents
+    freeShippingFromCents !== null && afterDiscount >= freeShippingFromCents ? 0 : shippingCents
   const e = state.errors ?? {}
 
   return (
@@ -46,98 +49,125 @@ export function CheckoutForm({ shippingCents, freeShippingFromCents, vatNote, se
         name="cart"
         value={JSON.stringify(rows.map((r) => ({ productId: r.product.id, quantity: r.quantity })))}
       />
+      <input type="hidden" name="discountCode" value={res?.ok ? code : ''} />
       <div className="space-y-6">
-        <fieldset className="space-y-4 rounded-2xl border border-glass-border bg-surface p-5">
-          <legend className="font-display text-sm uppercase">Your details</legend>
-          <TextField label="Full name" name="name" autoComplete="name" required error={e.name} />
-          <TextField
-            label="E-mail"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            hint="For your order confirmation and shipping updates."
-            error={e.email}
-          />
-          <TextField
-            label="Phone (optional)"
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            hint="Only used if there is a problem with delivery."
-            error={e.phone}
-          />
-        </fieldset>
-        <fieldset className="grid gap-4 rounded-2xl border border-glass-border bg-surface p-5 sm:grid-cols-[2fr_1fr]">
-          <legend className="font-display text-sm uppercase">Delivery address</legend>
-          <TextField
-            label="Street"
-            name="street"
-            autoComplete="address-line1"
-            required
-            error={e.street}
-          />
-          <TextField label="House number" name="houseNumber" required error={e.houseNumber} />
-          <TextField
-            label="Postcode"
-            name="postalCode"
-            autoComplete="postal-code"
-            required
-            error={e.postalCode}
-          />
-          <TextField
-            label="City"
-            name="city"
-            autoComplete="address-level2"
-            required
-            error={e.city}
-          />
-          <Field label="Country" error={e.country} className="sm:col-span-2">
-            {(a11y) => (
-              <select
-                {...a11y}
-                name="country"
-                defaultValue="NL"
-                autoComplete="country"
-                className={inputCls}
-              >
-                <option value="NL">Netherlands</option>
-                <option value="BE">Belgium</option>
-              </select>
-            )}
-          </Field>
-        </fieldset>
+        <div className="card p-6">
+          <fieldset className="space-y-4">
+            <legend className="mb-4 font-heading text-lg">1. Jouw gegevens</legend>
+            <TextField
+              label="Volledige naam"
+              name="name"
+              autoComplete="name"
+              required
+              error={e.name}
+            />
+            <TextField
+              label="E-mailadres"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              hint="Voor je orderbevestiging en verzendupdates."
+              error={e.email}
+            />
+            <TextField
+              label="Telefoonnummer (optioneel)"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              hint="Alleen voor als er iets misgaat met de bezorging."
+              error={e.phone}
+            />
+          </fieldset>
+        </div>
+        <div className="card p-6">
+          <fieldset className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+            <legend className="mb-4 font-heading text-lg sm:col-span-2">2. Bezorgadres</legend>
+            <TextField
+              label="Straat"
+              name="street"
+              autoComplete="address-line1"
+              required
+              error={e.street}
+            />
+            <TextField label="Huisnummer" name="houseNumber" required error={e.houseNumber} />
+            <TextField
+              label="Postcode"
+              name="postalCode"
+              autoComplete="postal-code"
+              required
+              error={e.postalCode}
+            />
+            <TextField
+              label="Woonplaats"
+              name="city"
+              autoComplete="address-level2"
+              required
+              error={e.city}
+            />
+            <Field label="Land" error={e.country} className="sm:col-span-2">
+              {(a11y) => (
+                <select
+                  {...a11y}
+                  name="country"
+                  defaultValue="NL"
+                  autoComplete="country"
+                  className={inputCls}
+                >
+                  <option value="NL">Nederland</option>
+                  <option value="BE">België</option>
+                </select>
+              )}
+            </Field>
+          </fieldset>
+        </div>
       </div>
 
-      <aside
-        aria-label="Order summary"
-        className="h-fit space-y-4 rounded-2xl border border-glass-border bg-surface p-5"
-      >
-        <h2 className="font-display text-sm uppercase">Order summary</h2>
+      <aside aria-label="Overzicht" className="h-fit space-y-4 card p-6 lg:sticky lg:top-24">
+        <h2 className="font-heading text-xl">3. Overzicht</h2>
         <ul className="space-y-2 text-sm">
           {rows.map((r) => (
             <li key={r.product.id} className="flex justify-between gap-3">
               <span>
                 {r.quantity} × {r.product.name}
               </span>
-              <span className="font-mono">{formatEuro(r.product.priceCents * r.quantity)}</span>
+              <span className="tabular-nums">{formatPrice(r.product.priceCents * r.quantity)}</span>
             </li>
           ))}
         </ul>
-        <dl className="space-y-1 border-t border-line pt-3 text-sm">
+        <dl className="space-y-2 border-t border-line pt-3 text-sm">
           <div className="flex justify-between">
-            <dt>Subtotal</dt>
-            <dd className="font-mono">{formatEuro(subtotal)}</dd>
+            <dt className="text-fg-muted">Subtotaal</dt>
+            <dd className="tabular-nums">{formatPrice(subtotal)}</dd>
           </div>
+          {discountCents > 0 ? (
+            <div className="flex justify-between text-success">
+              <dt>Korting ({code})</dt>
+              <dd className="tabular-nums">− {formatPrice(discountCents)}</dd>
+            </div>
+          ) : null}
           <div className="flex justify-between">
-            <dt>Shipping</dt>
-            <dd className="font-mono">{shipping === 0 ? 'Free' : formatEuro(shipping)}</dd>
+            <dt className="text-fg-muted">Verzendkosten</dt>
+            <dd className="tabular-nums">{shipping === 0 ? 'Gratis' : formatPrice(shipping)}</dd>
           </div>
-          <div className="flex justify-between font-display text-base uppercase">
-            <dt>Total</dt>
-            <dd className="font-mono">{formatEuro(subtotal + shipping)}</dd>
+          <div className="flex justify-between border-t border-line pt-3 text-base font-semibold">
+            <dt>Totaal</dt>
+            <dd className="tabular-nums">{formatPrice(afterDiscount + shipping)}</dd>
           </div>
         </dl>
+        {code && res && !res.ok ? (
+          <p className="text-sm text-danger">
+            Kortingscode {code}: {res.error}{' '}
+            <Link href="/shop/cart" className="underline">
+              Aanpassen
+            </Link>
+          </p>
+        ) : null}
+        {e.discountCode ? (
+          <p role="alert" className="text-sm text-danger">
+            {e.discountCode}
+          </p>
+        ) : null}
         <p className="text-xs text-fg-muted">{vatNote}</p>
         <label className="flex items-start gap-2 text-sm">
           <input
@@ -148,15 +178,15 @@ export function CheckoutForm({ shippingCents, freeShippingFromCents, vatNote, se
             aria-describedby={e.acceptTerms ? 'terms-error' : undefined}
           />
           <span>
-            I accept the{' '}
-            <Link href="/legal/terms" target="_blank" className="underline">
-              terms and conditions
+            Ik ga akkoord met de{' '}
+            <Link href="/legal/terms" target="_blank" className="text-primary-soft underline">
+              algemene voorwaarden
             </Link>{' '}
-            and have read the{' '}
-            <Link href="/legal/privacy" target="_blank" className="underline">
-              privacy statement
+            en heb de{' '}
+            <Link href="/legal/privacy" target="_blank" className="text-primary-soft underline">
+              privacyverklaring
             </Link>{' '}
-            of {sellerName}.
+            van {sellerName} gelezen.
           </span>
         </label>
         {e.acceptTerms ? (
@@ -171,19 +201,20 @@ export function CheckoutForm({ shippingCents, freeShippingFromCents, vatNote, se
         ) : null}
         {overStock ? (
           <p role="alert" className="text-sm text-danger">
-            Some items exceed the stock.{' '}
+            Van sommige artikelen is niet genoeg voorraad.{' '}
             <Link href="/shop/cart" className="underline">
-              Update your cart
+              Pas je winkelwagen aan
             </Link>
             .
           </p>
         ) : null}
-        <PixelButton type="submit" className="w-full" disabled={pending || overStock}>
-          {pending ? 'Starting payment…' : 'Order and pay'}
+        <PixelButton type="submit" size="lg" className="w-full" disabled={pending || overStock}>
+          <Icon name="lock" className="size-4" />
+          {pending ? 'Betaling starten…' : 'Bestellen en betalen'}
         </PixelButton>
         <p className="text-xs text-fg-muted">
-          You pay securely with Mollie (iDEAL, Bancontact or card). Your order is confirmed once the
-          payment is received.
+          Je betaalt veilig via Mollie (iDEAL, Bancontact of creditcard). Je bestelling is bevestigd
+          zodra de betaling binnen is.
         </p>
         <FormMessage ok={state.ok} message={state.message} />
       </aside>

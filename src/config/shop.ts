@@ -21,7 +21,16 @@ export type ShopConfig = {
   freeShippingFromCents: number | null
   mollie: { apiKey: string; apiBase: string } | null
   adminEmails: string[]
+  /** Social media profiles; only shown when the owner sets them. */
+  socials: { name: 'Instagram' | 'Facebook' | 'YouTube' | 'TikTok'; url: string }[]
 }
+
+const SOCIALS = [
+  ['Instagram', 'SHOP_INSTAGRAM_URL'],
+  ['Facebook', 'SHOP_FACEBOOK_URL'],
+  ['YouTube', 'SHOP_YOUTUBE_URL'],
+  ['TikTok', 'SHOP_TIKTOK_URL'],
+] as const
 
 const isProdDeploy = (env: Record<string, string | undefined>) => env.VERCEL_ENV === 'production'
 
@@ -78,11 +87,15 @@ export function readShopConfig(env: Record<string, string | undefined> = process
       .split(',')
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean),
+    socials: SOCIALS.flatMap(([name, key]) => {
+      const url = env[key]?.trim()
+      return url && /^https:\/\/[^\s]+$/.test(url) ? [{ name, url }] : []
+    }),
   }
 }
 
 export const vatNote: Record<VatMode, string> = {
-  vat21: 'Prices include 21% VAT.',
-  margin: 'Second-hand goods sold under the VAT margin scheme; VAT is not shown separately.',
-  kor: 'No VAT is charged (Dutch small business scheme, KOR).',
+  vat21: 'Prijzen zijn inclusief 21% btw.',
+  margin: 'Gebruikte artikelen vallen onder de margeregeling; de btw staat niet apart vermeld.',
+  kor: 'Er wordt geen btw berekend (kleineondernemersregeling, KOR).',
 }

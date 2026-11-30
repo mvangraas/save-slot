@@ -8,7 +8,7 @@ import { LoadingState } from '@/components/retro/LoadingState'
 import { PixelButton } from '@/components/retro/PixelButton'
 import { getShopStore, requireAdmin } from '@/lib/shop'
 
-export const metadata = { title: 'Edit product' }
+export const metadata = { title: 'Product bewerken' }
 
 export default function EditProduct(props: PageProps<'/admin/products/[id]'>) {
   return (
@@ -30,13 +30,13 @@ async function Body({ params }: PageProps<'/admin/products/[id]'>) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-heading text-2xl leading-tight">EDIT PRODUCT</h1>
+        <h1 className="font-heading text-3xl leading-tight">Product bewerken</h1>
         {product.active ? (
           <Link href={`/shop/${product.slug}`} className="text-sm underline">
             View in shop →
           </Link>
         ) : (
-          <span className="text-sm text-fg-muted">Hidden from the shop</span>
+          <span className="text-sm text-fg-muted">Verborgen in de shop</span>
         )}
       </div>
       <ProductForm product={product} categories={categories} />
@@ -44,10 +44,10 @@ async function Body({ params }: PageProps<'/admin/products/[id]'>) {
       <form action={deleteProductAction} className="border-t border-line pt-4">
         <input type="hidden" name="id" value={product.id} />
         <PixelButton type="submit" variant="secondary" className="bg-sticker-red text-white">
-          Delete product
+          Product verwijderen
         </PixelButton>
         <p className="mt-2 text-xs text-fg-muted">
-          Past orders keep their own copy of the name and price.
+          Eerdere bestellingen bewaren hun eigen kopie van naam en prijs.
         </p>
       </form>
     </div>

@@ -4,11 +4,11 @@ import { FinalPriceForm, NoteForm, RepairStatusForm } from '@/components/admin/R
 import { EstimateText } from '@/components/repairs/Estimate'
 import { RepairTimeline } from '@/components/repairs/RepairTimeline'
 import { LoadingState } from '@/components/retro/LoadingState'
-import { formatDate } from '@/lib/format'
+import { formatDateNl } from '@/lib/format'
 import { getShopStore, requireAdmin } from '@/lib/shop'
 import { deliveryLabel } from '@/lib/shop/types'
 
-export const metadata = { title: 'Repair' }
+export const metadata = { title: 'Reparatie' }
 
 export default function AdminRepair(props: PageProps<'/admin/repairs/[id]'>) {
   return (
@@ -27,14 +27,14 @@ async function Body({ params }: PageProps<'/admin/repairs/[id]'>) {
   const notes = await store.listRepairNotes(r.id)
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl leading-tight">REPAIR {r.number}</h1>
+      <h1 className="font-heading text-3xl leading-tight">REPAIR {r.number}</h1>
       <div className="grid gap-6 lg:grid-cols-2">
         <section
           aria-labelledby="req"
           className="space-y-1 rounded-2xl border border-glass-border bg-surface p-5 text-sm"
         >
-          <h2 id="req" className="font-display text-sm uppercase">
-            Request
+          <h2 id="req" className="font-heading text-lg">
+            Aanvraag
           </h2>
           <p>
             <strong>
@@ -46,10 +46,10 @@ async function Body({ params }: PageProps<'/admin/repairs/[id]'>) {
           ) : null}
           <p className="whitespace-pre-line">{r.description}</p>
           <p>
-            Delivery: {deliveryLabel[r.delivery]}
-            {r.preferredDate ? ` · preferred ${r.preferredDate}` : ''}
+            Aflevering: {deliveryLabel[r.delivery]}
+            {r.preferredDate ? ` · gewenst ${r.preferredDate}` : ''}
           </p>
-          <p>Received: {formatDate(r.createdAt)}</p>
+          <p>Ontvangen: {formatDateNl(r.createdAt)}</p>
           <p>
             <EstimateText estimate={r.estimate} />
           </p>
@@ -58,8 +58,8 @@ async function Body({ params }: PageProps<'/admin/repairs/[id]'>) {
           aria-labelledby="cust"
           className="space-y-1 rounded-2xl border border-glass-border bg-surface p-5 text-sm"
         >
-          <h2 id="cust" className="font-display text-sm uppercase">
-            Customer
+          <h2 id="cust" className="font-heading text-lg">
+            Klant
           </h2>
           <p>{r.name}</p>
           <p>
@@ -77,8 +77,8 @@ async function Body({ params }: PageProps<'/admin/repairs/[id]'>) {
 
       {r.photoPaths.length > 0 ? (
         <section aria-labelledby="photos" className="space-y-2">
-          <h2 id="photos" className="font-display text-sm uppercase">
-            Photos
+          <h2 id="photos" className="font-heading text-lg">
+            Foto’s
           </h2>
           <ul className="flex flex-wrap gap-3">
             {r.photoPaths.map((path, i) => (
@@ -91,7 +91,7 @@ async function Body({ params }: PageProps<'/admin/repairs/[id]'>) {
                   {/* eslint-disable-next-line @next/next/no-img-element -- private, admin-only */}
                   <img
                     src={`/admin/repairs/photo?path=${encodeURIComponent(path)}`}
-                    alt={`Customer photo ${i + 1}`}
+                    alt={`Foto klant ${i + 1}`}
                     className="size-32 object-cover"
                   />
                 </a>
@@ -106,7 +106,7 @@ async function Body({ params }: PageProps<'/admin/repairs/[id]'>) {
           aria-labelledby="status"
           className="space-y-3 rounded-2xl border border-glass-border bg-surface p-5"
         >
-          <h2 id="status" className="font-display text-sm uppercase">
+          <h2 id="status" className="font-heading text-lg">
             Status
           </h2>
           <RepairStatusForm id={r.id} status={r.status} />
@@ -116,15 +116,15 @@ async function Body({ params }: PageProps<'/admin/repairs/[id]'>) {
           aria-labelledby="notes"
           className="space-y-3 rounded-2xl border border-glass-border bg-surface p-5"
         >
-          <h2 id="notes" className="font-display text-sm uppercase">
-            Internal notes
+          <h2 id="notes" className="font-heading text-lg">
+            Interne notities
           </h2>
           <NoteForm id={r.id} />
           <ul className="space-y-2">
             {notes.map((n) => (
               <li key={n.id} className="rounded-xl bg-surface-2 p-3 text-sm">
                 <p className="text-xs text-fg-muted">
-                  {n.author} · {formatDate(n.createdAt)}
+                  {n.author} · {formatDateNl(n.createdAt)}
                 </p>
                 <p className="whitespace-pre-line">{n.body}</p>
               </li>
@@ -134,8 +134,8 @@ async function Body({ params }: PageProps<'/admin/repairs/[id]'>) {
       </div>
 
       <section aria-labelledby="history" className="space-y-3">
-        <h2 id="history" className="font-display text-sm uppercase">
-          Customer-visible history
+        <h2 id="history" className="font-heading text-lg">
+          Geschiedenis (zichtbaar voor klant)
         </h2>
         <RepairTimeline status={r.status} events={r.events} />
       </section>

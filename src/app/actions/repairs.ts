@@ -19,10 +19,10 @@ const lookupLimiter = createLimiter({ limit: e2e ? 1000 : 20, windowMs: 10 * 60_
 
 export async function submitRepairAction(_prev: FormState, form: FormData): Promise<FormState> {
   if (!repairAvailability().open) {
-    return { message: 'Repair requests are not open yet.' }
+    return { message: 'Reparatieaanvragen zijn nog niet geopend.' }
   }
   if (!submitLimiter.hit(`repair:${await clientIp()}`)) {
-    return { message: 'Too many requests. Please try again later.' }
+    return { message: 'Te veel aanvragen. Probeer het later opnieuw.' }
   }
   const fields = Object.fromEntries([...form.entries()].filter(([k]) => k !== 'photos'))
   const parsed = repairSchema.safeParse(fields)
@@ -30,7 +30,7 @@ export async function submitRepairAction(_prev: FormState, form: FormData): Prom
 
   const files = form.getAll('photos').filter((f): f is File => f instanceof File && f.size > 0)
   if (files.length > MAX_REPAIR_PHOTOS) {
-    return { errors: { photos: `Add at most ${MAX_REPAIR_PHOTOS} photos.` } }
+    return { errors: { photos: `Voeg maximaal ${MAX_REPAIR_PHOTOS} foto’s toe.` } }
   }
   const photos: Photo[] = []
   for (const file of files) {
@@ -65,10 +65,10 @@ export async function lookupRepairAction(
   form: FormData,
 ): Promise<RepairLookupState> {
   if (!lookupLimiter.hit(`lookup:${await clientIp()}`)) {
-    return { message: 'Too many lookups. Wait a few minutes and try again.' }
+    return { message: 'Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.' }
   }
   const parsed = repairLookupSchema.safeParse(Object.fromEntries(form))
-  const notFound = { message: 'No repair found with that number and e-mail address.' }
+  const notFound = { message: 'Geen reparatie gevonden met dit nummer en e-mailadres.' }
   if (!parsed.success) return { errors: fieldErrors(parsed.error) }
   if (!isReference('RS', parsed.data.number)) return notFound
   const r = await getShopStore().getRepairByNumber(parsed.data.number)

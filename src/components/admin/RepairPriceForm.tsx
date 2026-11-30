@@ -69,7 +69,7 @@ export function RepairPriceForm({
         disabled={pending}
         className="col-span-2 min-h-9 bg-surface-2 font-display text-xs uppercase"
       >
-        {pending ? 'Saving…' : state.ok ? 'Saved ✓' : 'Save'}
+        {pending ? 'Opslaan…' : state.ok ? 'Opgeslagen ✓' : 'Opslaan'}
       </button>
       {err ? (
         <p role="alert" className="col-span-2 text-xs text-danger">

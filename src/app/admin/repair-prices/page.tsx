@@ -3,7 +3,7 @@ import { RepairPriceForm } from '@/components/admin/RepairPriceForm'
 import { LoadingState } from '@/components/retro/LoadingState'
 import { getShopStore, requireAdmin } from '@/lib/shop'
 
-export const metadata = { title: 'Repair prices' }
+export const metadata = { title: 'Reparatieprijzen' }
 
 export default function AdminRepairPrices() {
   return (
@@ -18,18 +18,18 @@ async function Body() {
   const catalog = await getShopStore().repairCatalog()
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl leading-tight">REPAIR PRICES</h1>
+      <h1 className="font-heading text-3xl leading-tight">Reparatieprijzen</h1>
       <p className="max-w-prose text-sm text-fg-muted">
         Indications shown to customers before they send a request. Leave a cell empty for “on
         request”. These are never final prices: set the final price per repair after inspection.
       </p>
-      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollbare tabel">
         <table className="w-full min-w-[60rem] text-left text-sm">
-          <caption className="sr-only">Repair price indications</caption>
-          <thead className="font-display text-xs uppercase">
+          <caption className="sr-only">Prijsindicaties reparaties</caption>
+          <thead className="text-sm font-medium">
             <tr className="border-b border-line">
               <th scope="col" className="py-2 pr-3">
-                Problem
+                Probleem
               </th>
               {catalog.devices.map((d) => (
                 <th key={d.id} scope="col" className="py-2 pr-3">

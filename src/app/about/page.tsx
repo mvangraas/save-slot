@@ -4,8 +4,9 @@ import { site } from '@/config/site'
 import { getSourceCounts } from '@/lib/catalog'
 
 export const metadata: Metadata = {
-  title: 'About & sources',
-  description: 'What Save Slot is, where its data comes from and who to credit.',
+  title: 'Over ons',
+  description:
+    'Wat Save Slot is: tech, gaming, reparaties en een Game Boy-archief. Plus bronnen en credits.',
 }
 
 const ext = { target: '_blank', rel: 'noopener noreferrer', className: 'underline' } as const
@@ -16,20 +17,25 @@ export default async function AboutPage() {
 
   return (
     <article className="mx-auto max-w-prose space-y-8 card p-6 sm:p-10">
-      <h1 className="font-heading text-xl leading-tight">ABOUT SAVE SLOT</h1>
+      <h1 className="font-heading text-3xl leading-tight">Over Save Slot</h1>
       <p>{site.description}</p>
+      <p>
+        In de shop vind je Apple-producten, gaming-accessoires en spelcomputers. In onze
+        reparatieservice repareren we smartphones, tablets, laptops en consoles, en voor
+        verzamelaars is er het Game Boy-archief.
+      </p>
 
       <section className="space-y-2" aria-labelledby="disclaimer">
-        <h2 id="disclaimer" className="font-display text-sm uppercase">
-          Disclaimer
+        <h2 id="disclaimer" className="font-heading text-lg">
+          Merken
         </h2>
         <p>{site.disclaimer}</p>
-        <p>Save Slot does not host, link to or stream ROMs, and contains no emulator.</p>
+        <p>Het Game Boy-archief host of linkt geen ROMs en bevat geen emulator.</p>
       </section>
 
       <section className="space-y-4" aria-labelledby="sources">
-        <h2 id="sources" className="font-display text-sm uppercase">
-          Sources &amp; credits
+        <h2 id="sources" className="font-heading text-lg">
+          Bronnen &amp; credits (Game Boy-archief)
         </h2>
 
         <div className="space-y-1">

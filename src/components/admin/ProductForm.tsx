@@ -5,11 +5,15 @@ import { Field, FormMessage, inputCls, TextField } from '@/components/forms/Fiel
 import { useForm } from '@/components/forms/useForm'
 import { PixelButton } from '@/components/retro/PixelButton'
 import {
+  PRODUCT_BADGES,
   PRODUCT_CONDITIONS,
+  productBadgeLabel,
   productConditionLabel,
   type Category,
   type Product,
 } from '@/lib/shop/types'
+
+const euro = (cents: number | null | undefined) => (cents == null ? '' : (cents / 100).toFixed(2))
 
 export function ProductForm({
   product,
@@ -21,37 +25,25 @@ export function ProductForm({
   const { state, pending, formProps } = useForm(saveProductAction)
   const e = state.errors ?? {}
   return (
-    <form
-      {...formProps}
-      className="space-y-4 rounded-2xl border border-glass-border bg-surface p-5"
-      noValidate
-    >
+    <form {...formProps} className="space-y-5 card p-6" noValidate>
       {product ? <input type="hidden" name="id" value={product.id} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField label="Name" name="name" defaultValue={product?.name} error={e.name} />
+        <TextField label="Naam" name="name" defaultValue={product?.name} error={e.name} />
         <TextField
-          label="URL slug"
+          label="URL-slug"
           name="slug"
           defaultValue={product?.slug}
-          hint="Lowercase, dashes: becomes /shop/your-slug"
+          hint="Kleine letters en streepjes: wordt /shop/jouw-slug"
           error={e.slug}
         />
         <TextField
-          label="Price (€, incl. VAT where applicable)"
-          name="price"
-          inputMode="decimal"
-          defaultValue={product ? (product.priceCents / 100).toFixed(2) : ''}
-          error={e.price}
+          label="Merk"
+          name="brand"
+          defaultValue={product?.brand ?? ''}
+          placeholder="Bijv. Apple, Sony, Nintendo"
+          error={e.brand}
         />
-        <TextField
-          label="Stock"
-          name="stock"
-          type="number"
-          min={0}
-          defaultValue={product?.stock ?? 0}
-          error={e.stock}
-        />
-        <Field label="Category" error={e.categoryId}>
+        <Field label="Categorie" error={e.categoryId}>
           {(a11y) => (
             <select
               {...a11y}
@@ -59,7 +51,7 @@ export function ProductForm({
               defaultValue={product?.categoryId ?? ''}
               className={inputCls}
             >
-              <option value="">No category</option>
+              <option value="">Geen categorie</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -68,12 +60,35 @@ export function ProductForm({
             </select>
           )}
         </Field>
-        <Field label="Condition" error={e.condition}>
+        <TextField
+          label="Prijs (€)"
+          name="price"
+          inputMode="decimal"
+          defaultValue={euro(product?.priceCents)}
+          error={e.price}
+        />
+        <TextField
+          label="Oude prijs (€, optioneel)"
+          name="compareAt"
+          inputMode="decimal"
+          hint="Wordt doorgestreept getoond bij een aanbieding."
+          defaultValue={euro(product?.compareAtCents)}
+          error={e.compareAt}
+        />
+        <TextField
+          label="Voorraad"
+          name="stock"
+          type="number"
+          min={0}
+          defaultValue={product?.stock ?? 0}
+          error={e.stock}
+        />
+        <Field label="Staat" error={e.condition}>
           {(a11y) => (
             <select
               {...a11y}
               name="condition"
-              defaultValue={product?.condition ?? 'used'}
+              defaultValue={product?.condition ?? 'new'}
               className={inputCls}
             >
               {PRODUCT_CONDITIONS.map((c) => (
@@ -84,8 +99,20 @@ export function ProductForm({
             </select>
           )}
         </Field>
+        <Field label="Label" error={e.badge}>
+          {(a11y) => (
+            <select {...a11y} name="badge" defaultValue={product?.badge ?? ''} className={inputCls}>
+              <option value="">Geen label</option>
+              {PRODUCT_BADGES.map((b) => (
+                <option key={b} value={b}>
+                  {productBadgeLabel[b]}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
       </div>
-      <Field label="Description" error={e.description}>
+      <Field label="Omschrijving" error={e.description}>
         {(a11y) => (
           <textarea
             {...a11y}
@@ -98,8 +125,8 @@ export function ProductForm({
         )}
       </Field>
       <Field
-        label="Specifications"
-        hint="One per line as “Label: value”, e.g. “Region: PAL”."
+        label="Specificaties"
+        hint="Eén per regel als “Label: waarde”, bijv. “Opslag: 128 GB”."
         error={e.specs}
       >
         {(a11y) => (
@@ -112,17 +139,28 @@ export function ProductForm({
           />
         )}
       </Field>
-      <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          name="active"
-          defaultChecked={product?.active ?? false}
-          className="size-5"
-        />
-        Visible in the shop
-      </label>
+      <div className="flex flex-wrap gap-x-6 gap-y-2">
+        <label className="flex min-h-11 items-center gap-2">
+          <input
+            type="checkbox"
+            name="active"
+            defaultChecked={product?.active ?? false}
+            className="size-5"
+          />
+          Zichtbaar in de shop
+        </label>
+        <label className="flex min-h-11 items-center gap-2">
+          <input
+            type="checkbox"
+            name="featured"
+            defaultChecked={product?.featured ?? false}
+            className="size-5"
+          />
+          Uitgelicht op de homepage
+        </label>
+      </div>
       <PixelButton type="submit" disabled={pending}>
-        {pending ? 'Saving…' : product ? 'Save product' : 'Create product'}
+        {pending ? 'Opslaan…' : product ? 'Product opslaan' : 'Product aanmaken'}
       </PixelButton>
       <FormMessage ok={state.ok} message={state.message} />
     </form>

@@ -19,7 +19,7 @@ const authLimiter = createLimiter({
   windowMs: 10 * 60_000,
 })
 const TOO_MANY: FormState = {
-  message: 'Too many attempts. Wait a few minutes and try again.',
+  message: 'Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.',
 }
 const allowed = async (action: string) => authLimiter.hit(`${action}:${await clientIp()}`)
 
@@ -55,7 +55,7 @@ export async function signUpAction(_prev: FormState, form: FormData): Promise<Fo
   if (res.data.needsConfirmation) {
     return {
       ok: true,
-      message: 'Almost there! Check your inbox and click the link to confirm your account.',
+      message: 'Bijna klaar! Check je inbox en klik op de link om je account te bevestigen.',
     }
   }
   redirect(next)
@@ -71,7 +71,7 @@ export async function magicLinkAction(_prev: FormState, form: FormData): Promise
   )
   if (!res.ok) return { message: res.error }
   // Same answer whether or not the address already has an account, so accounts can't be probed.
-  return { ok: true, message: 'Check your inbox — we sent you a sign-in link.' }
+  return { ok: true, message: 'Check je inbox: we hebben je een inloglink gestuurd.' }
 }
 
 export async function signOutAction(): Promise<void> {

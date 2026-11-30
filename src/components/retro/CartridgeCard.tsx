@@ -131,7 +131,7 @@ export function CartridgeCard({
   const wrapperClass = cn(
     'group block shrink-0 drop-shadow-[0_10px_18px_rgb(0_0_0/0.45)] transition-[transform,filter] duration-300 ease-out',
     href &&
-      'hover:-translate-y-1.5 hover:drop-shadow-[0_16px_24px_rgb(139_92_246/0.4)] focus-visible:-translate-y-1.5',
+      'hover:-translate-y-1.5 hover:drop-shadow-[0_16px_24px_rgb(120_0_255/0.4)] focus-visible:-translate-y-1.5',
     widths[size],
     className,
   )

@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { LoadingState } from '@/components/retro/LoadingState'
-import { formatDate } from '@/lib/format'
+import { formatDateNl } from '@/lib/format'
 import { getShopStore, requireAdmin } from '@/lib/shop'
 import { repairStatusSchema } from '@/lib/shop/schemas'
 import { deliveryLabel, REPAIR_STATUSES, repairStatusLabel } from '@/lib/shop/types'
 
-export const metadata = { title: 'Repairs' }
+export const metadata = { title: 'Reparaties' }
 
 export default function AdminRepairs(props: PageProps<'/admin/repairs'>) {
   return (
@@ -28,13 +28,13 @@ async function Body({ searchParams }: PageProps<'/admin/repairs'>) {
   })
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl leading-tight">REPAIRS</h1>
-      <nav aria-label="Filter repairs" className="flex flex-wrap gap-1">
+      <h1 className="font-heading text-3xl leading-tight">Reparaties</h1>
+      <nav aria-label="Reparaties filteren" className="flex flex-wrap gap-1">
         <Link
           href="/admin/repairs"
           className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase"
         >
-          All
+          Alle
         </Link>
         <Link
           href="/admin/repairs?open=1"
@@ -47,31 +47,31 @@ async function Body({ searchParams }: PageProps<'/admin/repairs'>) {
             key={s}
             href={`/admin/repairs?status=${s}`}
             aria-current={status.success && status.data === s ? 'page' : undefined}
-            className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase aria-[current=page]:bg-linear-120 aria-[current=page]:from-[#7c3aed] aria-[current=page]:to-[#2563eb] aria-[current=page]:text-white"
+            className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase aria-[current=page]:bg-primary aria-[current=page]:text-white"
           >
             {repairStatusLabel[s]}
           </Link>
         ))}
       </nav>
       {repairs.length === 0 ? (
-        <p className="text-fg-muted">No repair requests.</p>
+        <p className="text-fg-muted">Geen reparatieaanvragen.</p>
       ) : (
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollbare tabel">
           <table className="w-full min-w-[44rem] text-left text-sm">
-            <caption className="sr-only">Repair requests</caption>
-            <thead className="font-display text-xs uppercase">
+            <caption className="sr-only">Reparatieaanvragen</caption>
+            <thead className="text-sm font-medium">
               <tr className="border-b border-line">
                 <th scope="col" className="py-2 pr-3">
-                  Number
+                  Nummer
                 </th>
                 <th scope="col" className="py-2 pr-3">
-                  Received
+                  Ontvangen
                 </th>
                 <th scope="col" className="py-2 pr-3">
                   Device · problem
                 </th>
                 <th scope="col" className="py-2 pr-3">
-                  Delivery
+                  Aflevering
                 </th>
                 <th scope="col" className="py-2">
                   Status
@@ -86,7 +86,7 @@ async function Body({ searchParams }: PageProps<'/admin/repairs'>) {
                       {r.number}
                     </Link>
                   </td>
-                  <td className="py-2 pr-3">{formatDate(r.createdAt)}</td>
+                  <td className="py-2 pr-3">{formatDateNl(r.createdAt)}</td>
                   <td className="py-2 pr-3">
                     {r.deviceName} · {r.issueName}
                   </td>

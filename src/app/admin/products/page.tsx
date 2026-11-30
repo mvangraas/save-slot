@@ -3,10 +3,10 @@ import { Suspense } from 'react'
 import { CategoryForm } from '@/components/admin/CategoryForm'
 import { LoadingState } from '@/components/retro/LoadingState'
 import { PixelButton } from '@/components/retro/PixelButton'
-import { formatEuro } from '@/lib/format'
+import { formatPrice } from '@/lib/format'
 import { getShopStore, requireAdmin } from '@/lib/shop'
 
-export const metadata = { title: 'Products' }
+export const metadata = { title: 'Producten' }
 
 export default function AdminProducts() {
   return (
@@ -26,31 +26,31 @@ async function Body() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-heading text-2xl leading-tight">PRODUCTS</h1>
-        <PixelButton href="/admin/products/new">New product</PixelButton>
+        <h1 className="font-heading text-3xl leading-tight">Producten</h1>
+        <PixelButton href="/admin/products/new">Nieuw product</PixelButton>
       </div>
       {items.length === 0 ? (
-        <p className="text-fg-muted">No products yet. Create your first one.</p>
+        <p className="text-fg-muted">Nog geen producten. Maak je eerste product aan.</p>
       ) : (
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollbare tabel">
           <table className="w-full min-w-[40rem] text-left text-sm">
-            <caption className="sr-only">All products</caption>
-            <thead className="font-display text-xs uppercase">
+            <caption className="sr-only">Alle producten</caption>
+            <thead className="text-sm font-medium">
               <tr className="border-b border-line">
                 <th scope="col" className="py-2 pr-3">
-                  Name
+                  Naam
                 </th>
                 <th scope="col" className="py-2 pr-3">
-                  Category
+                  Categorie
                 </th>
                 <th scope="col" className="py-2 pr-3">
-                  Price
+                  Prijs
                 </th>
                 <th scope="col" className="py-2 pr-3">
-                  Stock
+                  Voorraad
                 </th>
                 <th scope="col" className="py-2">
-                  Visible
+                  Zichtbaar
                 </th>
               </tr>
             </thead>
@@ -63,9 +63,9 @@ async function Body() {
                     </Link>
                   </td>
                   <td className="py-2 pr-3">{p.categoryName ?? '—'}</td>
-                  <td className="py-2 pr-3 font-mono">{formatEuro(p.priceCents)}</td>
+                  <td className="py-2 pr-3 font-mono">{formatPrice(p.priceCents)}</td>
                   <td className="py-2 pr-3">{p.stock}</td>
-                  <td className="py-2">{p.active ? 'Yes' : 'No'}</td>
+                  <td className="py-2">{p.active ? 'Ja' : 'No'}</td>
                 </tr>
               ))}
             </tbody>
@@ -76,11 +76,11 @@ async function Body() {
         aria-labelledby="cat-title"
         className="space-y-3 rounded-2xl border border-glass-border bg-surface p-5"
       >
-        <h2 id="cat-title" className="font-display text-sm uppercase">
-          Categories
+        <h2 id="cat-title" className="font-heading text-lg">
+          Categorieën
         </h2>
         <p className="text-sm">
-          {categories.length ? categories.map((c) => c.name).join(' · ') : 'None yet.'}
+          {categories.length ? categories.map((c) => c.name).join(' · ') : 'Nog geen.'}
         </p>
         <CategoryForm />
       </section>

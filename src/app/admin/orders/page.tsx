@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { LoadingState } from '@/components/retro/LoadingState'
-import { formatDate, formatEuro } from '@/lib/format'
+import { formatDateNl, formatPrice } from '@/lib/format'
 import { getShopStore, requireAdmin } from '@/lib/shop'
 import { orderStatusSchema } from '@/lib/shop/schemas'
 import { ORDER_STATUSES, orderStatusLabel } from '@/lib/shop/types'
 
-export const metadata = { title: 'Orders' }
+export const metadata = { title: 'Bestellingen' }
 
 export default function AdminOrders(props: PageProps<'/admin/orders'>) {
   return (
@@ -26,44 +26,44 @@ async function Body({ searchParams }: PageProps<'/admin/orders'>) {
   })
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl leading-tight">ORDERS</h1>
-      <nav aria-label="Filter orders" className="flex flex-wrap gap-1">
+      <h1 className="font-heading text-3xl leading-tight">Bestellingen</h1>
+      <nav aria-label="Bestellingen filteren" className="flex flex-wrap gap-1">
         <Link
           href="/admin/orders"
           className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase"
         >
-          All
+          Alle
         </Link>
         {ORDER_STATUSES.map((s) => (
           <Link
             key={s}
             href={`/admin/orders?status=${s}`}
             aria-current={status.success && status.data === s ? 'page' : undefined}
-            className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase aria-[current=page]:bg-linear-120 aria-[current=page]:from-[#7c3aed] aria-[current=page]:to-[#2563eb] aria-[current=page]:text-white"
+            className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase aria-[current=page]:bg-primary aria-[current=page]:text-white"
           >
             {orderStatusLabel[s]}
           </Link>
         ))}
       </nav>
       {orders.length === 0 ? (
-        <p className="text-fg-muted">No orders.</p>
+        <p className="text-fg-muted">Geen bestellingen.</p>
       ) : (
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollbare tabel">
           <table className="w-full min-w-[40rem] text-left text-sm">
-            <caption className="sr-only">Orders</caption>
-            <thead className="font-display text-xs uppercase">
+            <caption className="sr-only">Bestellingen</caption>
+            <thead className="text-sm font-medium">
               <tr className="border-b border-line">
                 <th scope="col" className="py-2 pr-3">
-                  Order
+                  Bestelling
                 </th>
                 <th scope="col" className="py-2 pr-3">
-                  Date
+                  Datum
                 </th>
                 <th scope="col" className="py-2 pr-3">
-                  Customer
+                  Klant
                 </th>
                 <th scope="col" className="py-2 pr-3">
-                  Total
+                  Totaal
                 </th>
                 <th scope="col" className="py-2">
                   Status
@@ -81,9 +81,9 @@ async function Body({ searchParams }: PageProps<'/admin/orders'>) {
                       <span className="ml-2 bg-sticker px-1 text-xs text-ink">!</span>
                     ) : null}
                   </td>
-                  <td className="py-2 pr-3">{formatDate(o.createdAt)}</td>
+                  <td className="py-2 pr-3">{formatDateNl(o.createdAt)}</td>
                   <td className="py-2 pr-3">{o.name}</td>
-                  <td className="py-2 pr-3 font-mono">{formatEuro(o.totalCents)}</td>
+                  <td className="py-2 pr-3 font-mono">{formatPrice(o.totalCents)}</td>
                   <td className="py-2">{orderStatusLabel[o.status]}</td>
                 </tr>
               ))}

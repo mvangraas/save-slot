@@ -11,7 +11,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/gb`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${base}/gbc`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${base}/shop`, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${base}/repairs`, changeFrequency: 'monthly', priority: 0.7 },
+    ...['apple', 'gaming', 'consoles', 'retro'].map((c) => ({
+      url: `${base}/shop?category=${c}`,
+      changeFrequency: 'daily' as const,
+      priority: 0.7,
+    })),
+    { url: `${base}/repairs`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/contact`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${base}/news`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${base}/achievements`, changeFrequency: 'monthly', priority: 0.4 },

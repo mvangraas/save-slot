@@ -10,7 +10,8 @@ import { createLimiter } from '@/lib/rate-limit'
 import { getShopStore } from '@/lib/shop'
 import { checkoutAvailability } from '@/lib/shop/availability'
 import { getMollie, syncPayment } from '@/lib/shop/payments'
-import { checkoutSchema } from '@/lib/shop/schemas'
+import { evaluateDiscount } from '@/lib/shop/discounts'
+import { checkoutSchema, discountCodeInput } from '@/lib/shop/schemas'
 import { hashToken, isReference, newAccessToken, orderTotals } from '@/lib/shop/util'
 
 export type CartProduct = {
@@ -18,9 +19,46 @@ export type CartProduct = {
   slug: string
   name: string
   priceCents: number
+  compareAtCents: number | null
+  brand: string | null
+  categorySlug: string | null
   stock: number
   imageUrl: string | null
 }
+
+export type DiscountPreview =
+  { ok: true; code: string; cents: number } | { ok: false; error: string }
+
+/**
+ * Checks a discount code for the cart (preview only: the checkout checks it again).
+ * Prices come from the database, never from the browser.
+ */
+export async function previewDiscountAction(
+  rawCode: string,
+  cart: { productId: string; quantity: number }[],
+): Promise<DiscountPreview> {
+  if (!discountLimiter.hit(`discount:${await clientIp()}`)) {
+    return { ok: false, error: 'Te veel pogingen. Wacht even en probeer het opnieuw.' }
+  }
+  const parsed = discountCodeInput.safeParse(rawCode)
+  if (!parsed.success || !parsed.data)
+    return { ok: false, error: 'Vul een geldige kortingscode in.' }
+  const store = getShopStore()
+  const lines = Array.isArray(cart) ? cart.slice(0, 30) : []
+  const products = await store.getProductsByIds(lines.map((l) => String(l.productId)))
+  const subtotal = lines.reduce((n, l) => {
+    const p = products.find((x) => x.id === l.productId)
+    const q = Number.isInteger(l.quantity) ? Math.min(10, Math.max(1, l.quantity)) : 1
+    return p ? n + p.priceCents * q : n
+  }, 0)
+  const res = evaluateDiscount(await store.getDiscountByCode(parsed.data), subtotal)
+  return res.ok ? { ok: true, code: res.code, cents: res.cents } : res
+}
+
+const discountLimiter = createLimiter({
+  limit: process.env.E2E === '1' ? 1000 : 30,
+  windowMs: 10 * 60_000,
+})
 
 /** Current names/prices/stock for the cart. The browser only stores ids and quantities. */
 export async function getCartProductsAction(ids: string[]): Promise<CartProduct[]> {
@@ -34,6 +72,9 @@ export async function getCartProductsAction(ids: string[]): Promise<CartProduct[
     slug: p.slug,
     name: p.name,
     priceCents: p.priceCents,
+    compareAtCents: p.compareAtCents,
+    brand: p.brand,
+    categorySlug: p.categorySlug,
     stock: p.stock,
     imageUrl: p.images[0]?.url ?? null,
   }))
@@ -49,10 +90,10 @@ export async function checkoutAction(_prev: FormState, form: FormData): Promise<
   const mollie = getMollie()
   const cfg = readShopConfig()
   if (!availability.open || !mollie || cfg.shippingCents === null) {
-    return { message: 'Ordering is not open yet. Nothing has been charged.' }
+    return { message: 'Bestellen is nog niet geopend. Er is niets afgeschreven.' }
   }
   if (!checkoutLimiter.hit(`checkout:${await clientIp()}`)) {
-    return { message: 'Too many attempts. Wait a few minutes and try again.' }
+    return { message: 'Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.' }
   }
   const parsed = checkoutSchema.safeParse(Object.fromEntries(form))
   if (!parsed.success) return { errors: fieldErrors(parsed.error) }
@@ -64,9 +105,16 @@ export async function checkoutAction(_prev: FormState, form: FormData): Promise<
   const lines = []
   for (const line of input.cart) {
     const p = products.find((x) => x.id === line.productId)
-    if (!p) return { message: 'A product in your cart is no longer available. Check your cart.' }
+    if (!p) {
+      return {
+        message:
+          'Een product in je winkelwagen is niet meer beschikbaar. Controleer je winkelwagen.',
+      }
+    }
     if (p.stock < line.quantity) {
-      return { message: `Only ${p.stock} × “${p.name}” in stock. Update your cart and try again.` }
+      return {
+        message: `Nog maar ${p.stock} × “${p.name}” op voorraad. Pas je winkelwagen aan en probeer het opnieuw.`,
+      }
     }
     lines.push({
       productId: p.id,
@@ -75,7 +123,14 @@ export async function checkoutAction(_prev: FormState, form: FormData): Promise<
       quantity: line.quantity,
     })
   }
-  const totals = orderTotals(lines, cfg.shippingCents, cfg.freeShippingFromCents)
+  const subtotal = lines.reduce((n, l) => n + l.unitPriceCents * l.quantity, 0)
+  let discount = { code: null as string | null, cents: 0 }
+  if (input.discountCode) {
+    const res = evaluateDiscount(await store.getDiscountByCode(input.discountCode), subtotal)
+    if (!res.ok) return { errors: { discountCode: res.error } }
+    discount = { code: res.code, cents: res.cents }
+  }
+  const totals = orderTotals(lines, cfg.shippingCents, cfg.freeShippingFromCents, discount.cents)
   const user = await getSessionUser()
   const { token, hash } = newAccessToken()
   const created = await store.createOrder(
@@ -92,6 +147,7 @@ export async function checkoutAction(_prev: FormState, form: FormData): Promise<
         country: input.country,
       },
       items: lines,
+      discountCode: discount.code,
       ...totals,
     },
     hash,
@@ -104,7 +160,7 @@ export async function checkoutAction(_prev: FormState, form: FormData): Promise<
   try {
     const payment = await mollie.createPayment({
       amountCents: totals.totalCents,
-      description: `Save Slot order ${created.data.number}`,
+      description: `Save Slot bestelling ${created.data.number}`,
       redirectUrl: `${origin}/shop/order/${created.data.number}?t=${token}`,
       webhookUrl: local && process.env.E2E !== '1' ? null : `${origin}/api/mollie/webhook`,
       orderId: created.data.id,
@@ -115,10 +171,11 @@ export async function checkoutAction(_prev: FormState, form: FormData): Promise<
     console.error('[checkout] payment creation failed', error)
     await store.setOrderStatus(created.data.id, 'payment_failed')
     return {
-      message: 'The payment could not be started. Nothing has been charged; please try again.',
+      message:
+        'De betaling kon niet worden gestart. Er is niets afgeschreven; probeer het opnieuw.',
     }
   }
-  if (!checkoutUrl) return { message: 'The payment could not be started. Please try again.' }
+  if (!checkoutUrl) return { message: 'De betaling kon niet worden gestart. Probeer het opnieuw.' }
   redirect(checkoutUrl)
 }
 
@@ -141,7 +198,7 @@ export async function retryPaymentAction(form: FormData): Promise<void> {
   const origin = await requestOrigin()
   const payment = await mollie.createPayment({
     amountCents: fresh.totalCents,
-    description: `Save Slot order ${fresh.number}`,
+    description: `Save Slot bestelling ${fresh.number}`,
     redirectUrl: `${origin}/shop/order/${fresh.number}?t=${token}`,
     webhookUrl: `${origin}/api/mollie/webhook`,
     orderId: fresh.id,

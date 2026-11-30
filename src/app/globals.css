@@ -23,6 +23,12 @@
   --color-shell-300: #a6a6bb;
   --color-shell-100: #e6e6ee;
 
+  /* Brand accent: neon purple */
+  --color-primary: #7800ff;
+  --color-primary-hover: #8a1fff;
+  --color-primary-soft: #b98cff;
+  --color-primary-deep: #2a0a59;
+
   /* Neon accents */
   --color-neon-violet: #8b5cf6;
   --color-neon-violet-soft: #c4b5fd;
@@ -135,10 +141,10 @@
   @keyframes pulse-dot {
     0%,
     100% {
-      box-shadow: 0 0 0 0 rgb(34 211 238 / 0.55);
+      box-shadow: 0 0 0 0 rgb(160 80 255 / 0.6);
     }
     50% {
-      box-shadow: 0 0 0 6px rgb(34 211 238 / 0);
+      box-shadow: 0 0 0 6px rgb(160 80 255 / 0);
     }
   }
   @keyframes shimmer {
@@ -153,22 +159,22 @@
 /* ------------------------------------------------------------------ */
 :root,
 [data-theme='dark'] {
-  --bg: var(--color-shell-950);
-  --surface: var(--color-shell-900);
-  --surface-2: var(--color-shell-800);
-  --border: #262636;
-  --text: #ededf3;
-  --text-muted: var(--color-shell-300);
+  --bg: #050505;
+  --surface: #111116;
+  --surface-2: #18181f;
+  --border: #26262e;
+  --text: #ffffff;
+  --text-muted: #a1a1aa;
   --accent-gb-text: #a3e635;
   --accent-gbc-text: var(--color-neon-violet-soft);
-  --focus: var(--color-neon-cyan);
+  --focus: var(--color-primary-soft);
   --danger: #fda4af;
   --success: #86efac;
-  --glow-1: rgb(139 92 246 / 0.22);
-  --glow-2: rgb(59 130 246 / 0.16);
-  --glow-3: rgb(34 211 238 / 0.12);
+  --glow-1: rgb(120 0 255 / 0.2);
+  --glow-2: rgb(120 0 255 / 0.1);
+  --glow-3: rgb(160 80 255 / 0.08);
   --grid-line: rgb(255 255 255 / 0.035);
-  --glass: rgb(14 14 22 / 0.62);
+  --glass: rgb(17 17 22 / 0.7);
   --glass-border: rgb(255 255 255 / 0.07);
   --highlight: rgb(255 255 255 / 0.06);
   --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 20px 50px -30px rgb(0 0 0 / 0.9);
@@ -179,6 +185,7 @@
 }
 
 [data-theme='light'] {
+  --color-primary-soft: #6200d1;
   /* the cyan accent darkens so it works as text on white and under white text */
   --color-lcd-900: #ffffff;
   --color-lcd-700: #155e75;
@@ -196,9 +203,9 @@
   --focus: #6d28d9;
   --danger: #be123c;
   --success: #15803d;
-  --glow-1: rgb(139 92 246 / 0.14);
-  --glow-2: rgb(59 130 246 / 0.1);
-  --glow-3: rgb(34 211 238 / 0.08);
+  --glow-1: rgb(120 0 255 / 0.1);
+  --glow-2: rgb(120 0 255 / 0.06);
+  --glow-3: rgb(160 80 255 / 0.05);
   --grid-line: rgb(10 10 18 / 0.04);
   --glass: rgb(255 255 255 / 0.72);
   --glass-border: rgb(10 10 18 / 0.08);
@@ -314,7 +321,7 @@
   }
 
   ::selection {
-    background: rgb(139 92 246 / 0.45);
+    background: rgb(120 0 255 / 0.55);
     color: #fff;
   }
 
@@ -326,7 +333,7 @@
   /* Native form controls pick up the accent. */
   input[type='checkbox'],
   input[type='radio'] {
-    accent-color: var(--color-neon-violet);
+    accent-color: var(--color-primary);
   }
 }
 
@@ -365,17 +372,17 @@
     box-shadow 300ms ease;
   &:hover {
     transform: translateY(-3px);
-    border-color: rgb(139 92 246 / 0.45);
+    border-color: rgb(120 0 255 / 0.55);
     box-shadow:
       var(--shadow-card),
-      0 0 0 1px rgb(139 92 246 / 0.15),
-      0 18px 50px -20px rgb(139 92 246 / 0.45);
+      0 0 0 1px rgb(120 0 255 / 0.2),
+      0 18px 50px -20px rgb(120 0 255 / 0.55);
   }
 }
 
 /* Gradient text for key words. */
 @utility text-gradient {
-  background-image: linear-gradient(100deg, #a78bfa 0%, #60a5fa 45%, #22d3ee 100%);
+  background-image: linear-gradient(100deg, #a45cff 0%, #8a1fff 55%, #b98cff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -392,9 +399,9 @@
     border-radius: inherit;
     background: linear-gradient(
       135deg,
-      rgb(167 139 250 / 0.7),
-      rgb(59 130 246 / 0.25),
-      rgb(34 211 238 / 0.6)
+      rgb(160 80 255 / 0.8),
+      rgb(120 0 255 / 0.2),
+      rgb(160 80 255 / 0.6)
     );
     mask:
       linear-gradient(#000 0 0) content-box,

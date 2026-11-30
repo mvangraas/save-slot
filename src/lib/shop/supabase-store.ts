@@ -2,9 +2,11 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { extFor } from '@/lib/backend/limits'
 import type { Database, Json } from '@/lib/supabase/database.types'
+import { groupCustomers } from './customers'
 import type {
   Address,
   Category,
+  DiscountCode,
   Order,
   Product,
   ProductQuery,
@@ -20,8 +22,8 @@ const PRODUCT_BUCKET = 'product-images'
 const REPAIR_BUCKET = 'repair-photos'
 
 const productSelect =
-  `id, slug, name, description, category_id, price_cents, stock, condition, specs,
-  active, created_at, category:product_categories ( name ),
+  `id, slug, name, description, category_id, brand, price_cents, compare_at_cents, badge, featured,
+  sold_count, stock, condition, specs, active, created_at, category:product_categories ( name, slug ),
   images:product_images ( id, path, alt, sort )` as const
 
 type ProductRow = {
@@ -30,18 +32,23 @@ type ProductRow = {
   name: string
   description: string
   category_id: string | null
+  brand: string | null
   price_cents: number
+  compare_at_cents: number | null
+  badge: Product['badge']
+  featured: boolean
+  sold_count: number
   stock: number
   condition: Product['condition']
   specs: Json
   active: boolean
   created_at: string
-  category: { name: string } | null
+  category: { name: string; slug: string } | null
   images: { id: string; path: string; alt: string | null; sort: number }[]
 }
 
 const orderSelect = `id, number, user_id, email, name, phone, address, status, subtotal_cents,
-  shipping_cents, total_cents, mollie_payment_id, needs_attention, created_at, paid_at, token_hash,
+  discount_code, discount_cents, shipping_cents, total_cents, mollie_payment_id, needs_attention, created_at, paid_at, token_hash,
   items:order_items ( product_id, name, unit_price_cents, quantity )` as const
 
 type OrderRow = {
@@ -54,6 +61,8 @@ type OrderRow = {
   address: Json
   status: Order['status']
   subtotal_cents: number
+  discount_code: string | null
+  discount_cents: number
   shipping_cents: number
   total_cents: number
   mollie_payment_id: string | null
@@ -97,6 +106,21 @@ type RepairRow = {
   events: { status: RepairRequest['status']; note: string | null; created_at: string }[]
 }
 
+type DiscountRow = Database['public']['Tables']['discount_codes']['Row']
+const toDiscount = (r: DiscountRow): DiscountCode => ({
+  id: r.id,
+  code: r.code,
+  kind: r.kind,
+  value: r.value,
+  minOrderCents: r.min_order_cents,
+  startsAt: r.starts_at,
+  endsAt: r.ends_at,
+  maxUses: r.max_uses,
+  uses: r.uses,
+  active: r.active,
+  createdAt: r.created_at,
+})
+
 const isUuid = (v: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
 
@@ -104,8 +128,8 @@ const ok = <T>(data: T) => ({ ok: true as const, data })
 const fail = (error: string) => ({ ok: false as const, error })
 const dbFail = (what: string, e: { code?: string; message: string }) => {
   console.error(`[shop] ${what}`, e.code, e.message)
-  if (e.code === '23505') return fail('That URL slug is already used by another product.')
-  return fail('Could not save. Please try again.')
+  if (e.code === '23505') return fail('Deze URL-slug wordt al door een ander product gebruikt.')
+  return fail('Opslaan is niet gelukt. Probeer het opnieuw.')
 }
 
 function isSpecs(v: Json): v is { label: string; value: string }[] {
@@ -127,7 +151,13 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
     description: r.description,
     categoryId: r.category_id,
     categoryName: r.category?.name ?? null,
+    categorySlug: r.category?.slug ?? null,
+    brand: r.brand,
     priceCents: r.price_cents,
+    compareAtCents: r.compare_at_cents,
+    badge: r.badge,
+    featured: r.featured,
+    soldCount: r.sold_count,
     stock: r.stock,
     condition: r.condition,
     specs: isSpecs(r.specs) ? r.specs : [],
@@ -154,6 +184,8 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
       quantity: i.quantity,
     })),
     subtotalCents: r.subtotal_cents,
+    discountCode: r.discount_code,
+    discountCents: r.discount_cents,
     shippingCents: r.shipping_cents,
     totalCents: r.total_cents,
     molliePaymentId: r.mollie_payment_id,
@@ -216,12 +248,20 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
         if (!cat) return { items: [], total: 0 }
         query = query.eq('category_id', cat.id)
       }
+      if (q.brand)
+        query = query.ilike(
+          'brand',
+          q.brand.replace(/[%_\\]/g, (m) => `\\${m}`),
+        )
       if (q.condition) query = query.eq('condition', q.condition)
       if (q.inStock) query = query.gt('stock', 0)
+      if (q.minPriceCents !== undefined) query = query.gte('price_cents', q.minPriceCents)
+      if (q.maxPriceCents !== undefined) query = query.lte('price_cents', q.maxPriceCents)
       for (const word of (q.q ?? '').toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6)) {
-        query = query.ilike('search_text', `%${word.replace(/[%_\\]/g, (m) => `\\${m}`)}%`)
+        query = query.ilike('search_all', `%${word.replace(/[%_\\]/g, (m) => `\\${m}`)}%`)
       }
       const order = {
+        popular: ['sold_count', false],
         newest: ['created_at', false],
         price_asc: ['price_cents', true],
         price_desc: ['price_cents', false],
@@ -229,8 +269,10 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
       } as const
       const [col, asc] = order[q.sort]
       const from = (q.page - 1) * q.pageSize
+      if (q.sort === 'popular') query = query.order('featured', { ascending: false })
       const { data, error, count } = await query
         .order(col, { ascending: asc })
+        .order('created_at', { ascending: false })
         .range(from, from + q.pageSize - 1)
       if (error) throw new Error(`products: ${error.message}`)
       return { items: (data as unknown as ProductRow[]).map(toProduct), total: count ?? 0 }
@@ -257,6 +299,18 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
       return (data as unknown as ProductRow[]).map(toProduct)
     },
 
+    async listBrands() {
+      const { data, error } = await read
+        .from('products')
+        .select('brand')
+        .eq('active', true)
+        .not('brand', 'is', null)
+      if (error) throw new Error(`brands: ${error.message}`)
+      return [...new Set((data ?? []).map((r) => r.brand as string))].sort((a, b) =>
+        a.localeCompare(b, 'nl'),
+      )
+    },
+
     async getProductById(id) {
       if (!isUuid(id)) return null
       const { data, error } = await write()
@@ -274,7 +328,11 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
         name: input.name,
         description: input.description,
         category_id: input.categoryId,
+        brand: input.brand,
         price_cents: input.priceCents,
+        compare_at_cents: input.compareAtCents,
+        badge: input.badge,
+        featured: input.featured,
         stock: input.stock,
         condition: input.condition,
         specs: input.specs as unknown as Json,
@@ -314,7 +372,7 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
         .from('product_images')
         .select('id', { count: 'exact', head: true })
         .eq('product_id', productId)
-      if ((count ?? 0) >= 8) return fail('Max 8 images per product.')
+      if ((count ?? 0) >= 8) return fail('Maximaal 8 foto’s per product.')
       const path = `${productId}/${crypto.randomUUID()}.${extFor(photo.contentType)}`
       const up = await write()
         .storage.from(PRODUCT_BUCKET)
@@ -338,7 +396,7 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
         .select('path')
         .maybeSingle()
       if (error) return dbFail('remove image', error)
-      if (!data) return fail('Image not found.')
+      if (!data) return fail('Foto niet gevonden.')
       await write().storage.from(PRODUCT_BUCKET).remove([data.path])
       return ok(undefined)
     },
@@ -360,6 +418,8 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
             phone: order.phone,
             address: order.address as unknown as Json,
             subtotal_cents: order.subtotalCents,
+            discount_code: order.discountCode,
+            discount_cents: order.discountCents,
             shipping_cents: order.shippingCents,
             total_cents: order.totalCents,
             token_hash: tokenHash,
@@ -385,7 +445,7 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
         }
         return ok({ id: data.id, number })
       }
-      return fail('Could not create the order. Please try again.')
+      return fail('De bestelling kon niet worden aangemaakt. Probeer het opnieuw.')
     },
 
     async attachPayment(orderId, paymentId) {
@@ -447,10 +507,70 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
       return data ? toOrder(data as unknown as OrderRow) : null
     },
 
+    async listCustomers(limit) {
+      const { data, error } = await write()
+        .from('orders')
+        .select(orderSelect)
+        .order('created_at', { ascending: false })
+        .limit(2000)
+      if (error) throw new Error(`customers: ${error.message}`)
+      return groupCustomers((data as unknown as OrderRow[]).map(toOrder)).slice(0, limit)
+    },
+
+    async listDiscounts() {
+      const { data, error } = await write()
+        .from('discount_codes')
+        .select('*')
+        .order('created_at', { ascending: false })
+      if (error) throw new Error(`discounts: ${error.message}`)
+      return (data ?? []).map(toDiscount)
+    },
+
+    async getDiscountByCode(code) {
+      const { data, error } = await write()
+        .from('discount_codes')
+        .select('*')
+        .eq('code', code.toUpperCase())
+        .maybeSingle()
+      if (error) throw new Error(`discount: ${error.message}`)
+      return data ? toDiscount(data) : null
+    },
+
+    async saveDiscount(id, input) {
+      const row = {
+        code: input.code,
+        kind: input.kind,
+        value: input.value,
+        min_order_cents: input.minOrderCents,
+        starts_at: input.startsAt,
+        ends_at: input.endsAt,
+        max_uses: input.maxUses,
+        active: input.active,
+      }
+      if (id) {
+        if (!isUuid(id)) return fail('Kortingscode niet gevonden.')
+        const { error } = await write().from('discount_codes').update(row).eq('id', id)
+        if (error?.code === '23505') return fail('Deze kortingscode bestaat al.')
+        return error ? dbFail('update discount', error) : ok({ id })
+      }
+      const { data, error } = await write().from('discount_codes').insert(row).select('id').single()
+      if (error?.code === '23505') return fail('Deze kortingscode bestaat al.')
+      return error ? dbFail('insert discount', error) : ok({ id: data.id })
+    },
+
+    async deleteDiscount(id) {
+      if (!isUuid(id)) return fail('Kortingscode niet gevonden.')
+      const { error } = await write().from('discount_codes').delete().eq('id', id)
+      return error ? dbFail('delete discount', error) : ok(undefined)
+    },
+
     async repairCatalog(): Promise<RepairCatalog> {
       const [devices, issues, prices] = await Promise.all([
-        read.from('repair_devices').select('id, slug, name, sort').order('sort'),
-        read.from('repair_issues').select('id, slug, name, description, sort').order('sort'),
+        read.from('repair_devices').select('id, slug, name, sort, device_group').order('sort'),
+        read
+          .from('repair_issues')
+          .select('id, slug, name, description, sort, applies_to')
+          .order('sort'),
         read
           .from('repair_prices')
           .select('device_id, issue_id, price_from_cents, price_to_cents, days_min, days_max'),
@@ -459,8 +579,11 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
         throw new Error('repair catalogue could not be loaded')
       }
       return {
-        devices: devices.data,
-        issues: issues.data,
+        devices: devices.data.map(({ device_group, ...d }) => ({
+          ...d,
+          group: device_group as RepairCatalog['devices'][number]['group'],
+        })),
+        issues: issues.data.map(({ applies_to, ...i }) => ({ ...i, appliesTo: applies_to })),
         prices: prices.data.map((p) => ({
           deviceId: p.device_id,
           issueId: p.issue_id,
@@ -487,8 +610,8 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
 
     async createRepair(input, photos, tokenHash) {
       const catalog = await store.repairCatalog()
-      if (!catalog.devices.some((d) => d.id === input.deviceId)) return fail('Choose a device.')
-      if (!catalog.issues.some((i) => i.id === input.issueId)) return fail('Choose a problem.')
+      if (!catalog.devices.some((d) => d.id === input.deviceId)) return fail('Kies een apparaat.')
+      if (!catalog.issues.some((i) => i.id === input.issueId)) return fail('Kies een probleem.')
       const id = crypto.randomUUID()
       const uploaded: string[] = []
       for (const p of photos) {
@@ -533,7 +656,7 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
         await write().from('repair_events').insert({ request_id: id, status: 'received' })
         return ok({ id, number })
       }
-      return fail('Could not save the request. Please try again.')
+      return fail('De aanvraag kon niet worden opgeslagen. Probeer het opnieuw.')
     },
 
     async getRepairByNumber(number) {

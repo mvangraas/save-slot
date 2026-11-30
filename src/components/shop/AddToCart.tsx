@@ -6,26 +6,42 @@ import { PixelButton } from '@/components/retro/PixelButton'
 import { cart, useCart } from '@/lib/shop/cart'
 import { playSound } from '@/lib/sound'
 
-export function AddToCart({ productId, stock }: { productId: string; stock: number }) {
+export function AddToCart({
+  productId,
+  stock,
+  demo = false,
+}: {
+  productId: string
+  stock: number
+  demo?: boolean
+}) {
   const lines = useCart()
   const inCart = lines.find((l) => l.productId === productId)?.quantity ?? 0
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
   const max = Math.max(0, Math.min(10, stock) - inCart)
 
+  if (demo) {
+    return (
+      <p className="rounded-2xl border border-glass-border bg-surface-2/60 p-4 text-sm text-fg-muted">
+        Dit is een voorbeeldproduct. Het is (nog) niet te koop. Zodra de winkel echte producten
+        heeft, verschijnen die hier.
+      </p>
+    )
+  }
   if (stock <= 0) {
-    return <p className="font-display text-sm uppercase">Sold out</p>
+    return <p className="text-sm font-semibold text-fg-muted">Uitverkocht</p>
   }
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
-          <span className="font-display text-xs text-fg-muted uppercase">Quantity</span>
+          <span className="text-sm font-medium">Aantal</span>
           <select
             value={Math.min(qty, Math.max(1, max))}
             onChange={(e) => setQty(Number(e.target.value))}
             disabled={max === 0}
-            className="min-h-11 rounded-2xl border border-glass-border border-line bg-surface px-3 text-base"
+            className="min-h-12 rounded-full border border-line bg-surface px-4 text-base"
           >
             {Array.from({ length: Math.max(1, max) }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>
@@ -35,6 +51,7 @@ export function AddToCart({ productId, stock }: { productId: string; stock: numb
           </select>
         </label>
         <PixelButton
+          size="lg"
           disabled={max === 0}
           onClick={() => {
             cart.add(productId, qty, stock)
@@ -42,19 +59,19 @@ export function AddToCart({ productId, stock }: { productId: string; stock: numb
             playSound('save')
           }}
         >
-          Add to cart
+          In winkelwagen
         </PixelButton>
       </div>
       <p role="status" className="text-sm text-fg-muted">
         {added || inCart > 0 ? (
           <>
-            {inCart} in your cart ·{' '}
-            <Link href="/shop/cart" className="underline">
-              View cart
+            {inCart} in je winkelwagen ·{' '}
+            <Link href="/shop/cart" className="text-primary-soft underline">
+              Bekijk winkelwagen
             </Link>
           </>
         ) : null}
-        {max === 0 && inCart > 0 ? ' · That is all we have in stock.' : null}
+        {max === 0 && inCart > 0 ? ' · Meer hebben we niet op voorraad.' : null}
       </p>
     </div>
   )

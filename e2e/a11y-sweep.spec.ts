@@ -45,12 +45,12 @@ for (const theme of ['dark', 'light'] as const) {
   test(`axe: signed-in pages in ${theme} theme`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem('saveslot:theme', t), theme)
     await page.goto('/login?mode=signup')
-    await page.getByRole('tab', { name: 'New save file' }).click()
+    await page.getByRole('tab', { name: 'Account aanmaken' }).click()
     await page
       .getByLabel('E-mail')
       .fill(`a11y-${theme}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.test`)
-    await page.getByLabel('Password').fill('press-start-123')
-    await page.getByRole('button', { name: 'Create save file' }).click()
+    await page.getByLabel('Wachtwoord').fill('press-start-123')
+    await page.getByRole('button', { name: 'Account aanmaken' }).click()
     await expect(page).toHaveURL(/\/collection$/)
     await page.goto('/games/tetris')
     await page.locator('#your-copies').getByRole('button', { name: 'Add to collection' }).click()

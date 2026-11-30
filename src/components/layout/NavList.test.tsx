@@ -9,6 +9,14 @@ describe('isActive', () => {
     expect(isActive('/', '/games')).toBe(false)
   })
 
+  it('matches shop categories by query string', () => {
+    expect(isActive('/shop?category=apple', '/shop', 'apple')).toBe(true)
+    expect(isActive('/shop?category=apple', '/shop', 'gaming')).toBe(false)
+    expect(isActive('/shop', '/shop', 'apple')).toBe(false)
+    expect(isActive('/shop', '/shop', null)).toBe(true)
+    expect(isActive('/shop', '/shop/cart', null)).toBe(true)
+  })
+
   it('matches nested routes', () => {
     expect(isActive('/games', '/games/tetris')).toBe(true)
     expect(isActive('/games', '/gamesx')).toBe(false)

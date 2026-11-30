@@ -13,19 +13,19 @@ export type Availability = { open: boolean; missing: string[] }
 /** Checkout needs real business details, published terms/privacy/shipping texts and Mollie. */
 export function checkoutAvailability(cfg: ShopConfig = readShopConfig()): Availability {
   const missing: string[] = []
-  if (!cfg.business) missing.push('business details')
-  if (cfg.shippingCents === null) missing.push('shipping costs')
+  if (!cfg.business) missing.push('bedrijfsgegevens')
+  if (cfg.shippingCents === null) missing.push('verzendkosten')
   for (const doc of ['terms', 'privacy', 'shipping-returns'] as const) {
-    if (!legalText(doc)) missing.push(`${doc} text`)
+    if (!legalText(doc)) missing.push(`tekst ${doc}`)
   }
-  if (!cfg.mollie) missing.push('payment provider')
+  if (!cfg.mollie) missing.push('betaalprovider (Mollie)')
   return { open: missing.length === 0, missing }
 }
 
 /** Repair requests collect personal data, so they need business details and a privacy text. */
 export function repairAvailability(cfg: ShopConfig = readShopConfig()): Availability {
   const missing: string[] = []
-  if (!cfg.business) missing.push('business details')
-  if (!legalText('privacy')) missing.push('privacy text')
+  if (!cfg.business) missing.push('bedrijfsgegevens')
+  if (!legalText('privacy')) missing.push('privacytekst')
   return { open: missing.length === 0, missing }
 }

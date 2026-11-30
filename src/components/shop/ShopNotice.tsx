@@ -7,9 +7,9 @@ export function ShopNotice() {
   if (cfg.business) parts.push(vatNote[cfg.business.vatMode])
   if (cfg.shippingCents !== null) {
     parts.push(
-      `Shipping within NL/BE: €${(cfg.shippingCents / 100).toFixed(2).replace('.', ',')}` +
+      `Verzending binnen NL/BE: €${(cfg.shippingCents / 100).toFixed(2).replace('.', ',')}` +
         (cfg.freeShippingFromCents !== null
-          ? `, free from €${(cfg.freeShippingFromCents / 100).toFixed(2).replace('.', ',')}`
+          ? `, gratis vanaf €${(cfg.freeShippingFromCents / 100).toFixed(2).replace('.', ',')}`
           : '') +
         '.',
     )

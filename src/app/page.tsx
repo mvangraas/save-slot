@@ -1,250 +1,128 @@
 import Link from 'next/link'
-import { Suspense, type CSSProperties } from 'react'
-import { MyCabinet } from '@/components/home/MyCabinet'
-import { LatestNews } from '@/components/news/LatestNews'
-import { CartridgeCard } from '@/components/retro/CartridgeCard'
+import { Suspense } from 'react'
 import { PixelButton } from '@/components/retro/PixelButton'
-import { PlatformBadge } from '@/components/retro/PlatformBadge'
+import { DeviceArt } from '@/components/shop/DeviceArt'
 import { ProductCard } from '@/components/shop/ProductCard'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import { getFacets, searchGames } from '@/lib/catalog'
+import { Skeleton } from '@/components/ui/Skeleton'
+import type { VisualKind } from '@/lib/shop/catalog'
 import { getFeaturedProducts } from '@/lib/shop'
 
-const features: { href: string; icon: IconName; title: string; text: string }[] = [
+const categories: {
+  href: string
+  icon: IconName
+  title: string
+  text: string
+  cta: string
+  art: VisualKind
+}[] = [
   {
-    href: '/games',
+    href: '/shop?category=apple',
+    icon: 'phone',
+    title: 'Apple',
+    text: 'iPhone, AirPods, iPad en MacBook',
+    cta: 'Shop Apple',
+    art: 'phone',
+  },
+  {
+    href: '/shop?category=gaming',
     icon: 'gamepad',
-    title: 'Game catalogue',
-    text: 'Every Game Boy and Game Boy Color release, with regions, features and fast search.',
+    title: 'Gaming',
+    text: 'Controllers, games en accessoires',
+    cta: 'Shop gaming',
+    art: 'controller',
   },
   {
-    href: '/collection',
-    icon: 'library',
-    title: 'Collection tracker',
-    text: 'Log the carts, boxes and manuals you own, with condition, photos and memories.',
-  },
-  {
-    href: '/wishlist',
-    icon: 'heart',
-    title: 'Wishlist',
-    text: 'Keep a list of grails with a priority and the most you want to pay.',
-  },
-  {
-    href: '/stats',
-    icon: 'chart',
-    title: 'Stats & completion',
-    text: 'See what is missing per platform and region, and track your backlog.',
-  },
-  {
-    href: '/achievements',
-    icon: 'star',
-    title: 'Stickers',
-    text: 'Unlock collector stickers as your shelf grows. Just for fun, no grind.',
+    href: '/shop?category=consoles',
+    icon: 'monitor',
+    title: 'Spelcomputers',
+    text: 'PlayStation, Xbox en Nintendo',
+    cta: 'Shop consoles',
+    art: 'console',
   },
   {
     href: '/repairs',
     icon: 'wrench',
-    title: 'Repair service',
-    text: 'Screens, sound, buttons and save batteries. Get a price indication first.',
+    title: 'Reparaties',
+    text: 'Smartphones, tablets en consoles',
+    cta: 'Bekijk reparaties',
+    art: 'tablet',
   },
 ]
 
-export default async function HomePage() {
-  const [facets, shelf] = await Promise.all([
-    getFacets(),
-    searchGames({ filters: {}, sort: 'year_asc', page: 1, pageSize: 8 }),
-  ])
-  const total = facets.platformCounts.gb + facets.platformCounts.gbc
-  const hero = shelf.items.slice(0, 3)
-  const stats = [
-    { value: total.toLocaleString('en'), label: 'Games indexed' },
-    { value: String(facets.publishers.length), label: 'Publishers' },
-    {
-      value: facets.yearMin && facets.yearMax ? `${facets.yearMin}–${facets.yearMax}` : '—',
-      label: 'Release years',
-    },
-    { value: '3', label: 'Regions: EU · US · JP' },
-  ]
+const perks: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'truck', title: 'Verzending', text: 'Naar Nederland en België' },
+  { icon: 'shield', title: 'Veilig betalen', text: 'Met iDEAL en meer via Mollie' },
+  { icon: 'headset', title: 'Persoonlijke service', text: 'Vragen? We helpen je graag' },
+  { icon: 'wrench', title: 'Reparaties', text: 'Met prijsindicatie vooraf' },
+]
 
+export default function HomePage() {
   return (
-    <div className="space-y-24 sm:space-y-32">
+    <div className="space-y-20 sm:space-y-28">
       {/* ---------------------------------------------------------------- Hero */}
       <section aria-labelledby="hero-title" className="relative">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[34rem] w-[min(60rem,100%)] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(139_92_246/0.28),transparent)] blur-2xl"
-        />
-        <div className="grid items-center gap-14 lg:grid-cols-[1.3fr_1fr]">
-          <div className="animate-pixel-in">
-            <p className="inline-flex items-center gap-2 rounded-full glass px-3 py-1.5 text-xs font-medium text-fg-muted">
-              <span className="size-1.5 animate-pulse-dot rounded-full bg-[#22d3ee]" />
-              Game Boy &amp; Game Boy Color collector archive
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
+          <div className="relative z-10 animate-pixel-in">
+            <p className="inline-flex items-center gap-2 rounded-lg border border-glass-border bg-surface/80 px-3 py-1.5 text-sm text-fg">
+              <Icon name="zap" className="size-4 text-[#fbbf24]" />
+              De nieuwste tech, games en meer
             </p>
             <h1
               id="hero-title"
-              className="mt-6 font-heading text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-[4.25rem]"
+              className="mt-6 font-heading text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl"
             >
-              Your Game Boy collection, <span className="text-gradient">saved.</span>
+              Upgrade je <span className="block text-[#8a1fff]">wereld.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg text-fg-muted">
-              Rediscover the games that started it all. Browse every release, track the cartridges
-              you own, shop tested hardware and get your handheld repaired — all in one save slot.
+            <p className="mt-6 max-w-lg text-lg text-fg-muted">
+              Ontdek de nieuwste technologie, gamingproducten en professionele reparaties. Alles op
+              één plek.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <PixelButton href="/collection" size="lg">
-                Press start
+              <PixelButton href="/shop" size="lg">
+                Shop nu
                 <Icon name="arrowRight" className="size-4" />
               </PixelButton>
-              <PixelButton href="/games" size="lg" variant="secondary">
-                Browse games
+              <PixelButton href="/repairs" size="lg" variant="secondary">
+                Bekijk onze reparaties
               </PixelButton>
             </div>
-            <dl className="mt-12 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-              {stats.map((s) => (
-                <div key={s.label}>
-                  <dt className="text-xs text-fg-muted">{s.label}</dt>
-                  <dd className="mt-1 font-heading text-xl whitespace-nowrap sm:text-2xl">
-                    {s.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
-          {/* Visual: real cartridges from the catalogue, floating over a glass stage. */}
-          <div
-            aria-hidden
-            className="relative mx-auto h-[20rem] w-full max-w-sm overflow-hidden rounded-[2rem] sm:h-[26rem] sm:max-w-md sm:overflow-visible"
-          >
-            <div className="border-gradient absolute inset-6 rounded-[2rem] glass" />
-            <div className="absolute top-1/2 left-1/2 size-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(34_211_238/0.35),transparent)] blur-xl" />
-            {hero.map((g, i) => (
-              <div
-                key={g.id}
-                className="absolute animate-float"
-                style={
-                  {
-                    left: ['8%', '34%', '58%'][i],
-                    top: ['24%', '14%', '28%'][i],
-                    zIndex: i === 1 ? 2 : 1,
-                    animationDelay: `${i * -2.2}s`,
-                    '--float-rotate': ['-8deg', '2deg', '9deg'][i],
-                  } as CSSProperties
-                }
+          <HeroArt />
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- Categories */}
+      <section aria-labelledby="cat-title" className="reveal">
+        <h2 id="cat-title" className="sr-only">
+          Categorieën
+        </h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {categories.map((c) => (
+            <li key={c.href}>
+              <Link
+                href={c.href}
+                className="group relative flex h-full min-h-44 card-hover overflow-hidden card p-6"
               >
-                <CartridgeCard
-                  title={g.title}
-                  compat={g.compat}
-                  year={g.firstReleaseYear}
-                  size={i === 1 ? 'md' : 'sm'}
-                />
-              </div>
-            ))}
-            <div className="absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3 rounded-2xl glass px-4 py-3 text-sm shadow-[0_20px_40px_-20px_rgb(0_0_0/0.9)]">
-              <span className="grid size-8 place-items-center rounded-lg bg-[#a3e635]/15 text-[#a3e635]">
-                <Icon name="check" className="size-4" />
-              </span>
-              <span>
-                <span className="block font-pixel text-[0.5625rem] text-gb-text">SAVE OK</span>
-                <span className="text-xs text-fg-muted">
-                  {total.toLocaleString('en')} games on file
-                </span>
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <Suspense fallback={null}>
-        <MyCabinet />
-      </Suspense>
-
-      {/* ---------------------------------------------------------- Platforms */}
-      <section aria-labelledby="platforms-title" className="reveal">
-        <SectionHeader
-          id="platforms-title"
-          eyebrow="Platforms"
-          title="Two handhelds. One archive."
-        />
-        <div className="grid gap-5 sm:grid-cols-2">
-          {(
-            [
-              {
-                p: 'gb',
-                href: '/gb',
-                name: 'Game Boy',
-                text: 'Four shades of green. Where it all began.',
-                glow: 'from-[#a3e635]/25',
-              },
-              {
-                p: 'gbc',
-                href: '/gbc',
-                name: 'Game Boy Color',
-                text: 'Black dual-mode carts and clear colour-only carts.',
-                glow: 'from-[#8b5cf6]/30',
-              },
-            ] as const
-          ).map((x) => (
-            <Link
-              key={x.p}
-              href={x.href}
-              className="group relative card-hover overflow-hidden card p-7 sm:p-8"
-            >
-              <span
-                aria-hidden
-                className={`pointer-events-none absolute -top-20 -right-20 size-64 rounded-full bg-radial ${x.glow} to-transparent blur-2xl`}
-              />
-              <div className="relative flex items-start justify-between gap-4">
-                <div>
-                  <h3 className="font-heading text-2xl">{x.name}</h3>
-                  <p className="mt-2 text-fg-muted">{x.text}</p>
-                </div>
-                <PlatformBadge platform={x.p} size="md" />
-              </div>
-              <div className="relative mt-8 flex items-end justify-between">
-                <p>
-                  <span className="font-heading text-4xl">
-                    {facets.platformCounts[x.p].toLocaleString('en')}
+                <span className="relative z-10 flex flex-col">
+                  <Icon name={c.icon} className="size-8 text-primary-soft" />
+                  <span className="mt-4 font-heading text-xl">{c.title}</span>
+                  <span className="mt-1 max-w-[10rem] text-sm text-fg-muted">{c.text}</span>
+                  <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-medium text-primary-soft underline-offset-4 group-hover:underline">
+                    {c.cta}
+                    <Icon
+                      name="arrowRight"
+                      className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+                    />
                   </span>
-                  <span className="ml-2 text-sm text-fg-muted">games</span>
-                </p>
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted transition-colors group-hover:text-fg">
-                  Explore
-                  <Icon
-                    name="arrowRight"
-                    className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-                  />
                 </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ----------------------------------------------------------- Features */}
-      <section aria-labelledby="features-title" className="reveal">
-        <SectionHeader
-          id="features-title"
-          eyebrow="Collector toolkit"
-          title="Everything your collection needs"
-          description="Discover, collect, complete, play and remember — free tools built for Game Boy collectors."
-        />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f) => (
-            <li key={f.href}>
-              <Link href={f.href} className="group flex h-full card-hover flex-col card p-6">
-                <span className="grid size-11 place-items-center rounded-xl border border-glass-border bg-linear-135 from-[#7c3aed]/25 via-[#2563eb]/15 to-[#22d3ee]/20 text-[#c4b5fd] shadow-[0_0_24px_-8px_rgb(139_92_246/0.8)]">
-                  <Icon name={f.icon} />
-                </span>
-                <h3 className="mt-5 font-heading text-lg">{f.title}</h3>
-                <p className="mt-2 text-sm text-fg-muted">{f.text}</p>
-                <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium text-gbc-text">
-                  Open
-                  <Icon
-                    name="arrowRight"
-                    className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-                  />
+                <span
+                  aria-hidden
+                  className="absolute -right-6 -bottom-6 w-36 transition-transform duration-500 group-hover:scale-105 group-hover:-rotate-3"
+                >
+                  <DeviceArt kind={c.art} />
                 </span>
               </Link>
             </li>
@@ -252,142 +130,171 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {/* -------------------------------------------------------------- Shop */}
-      <Suspense fallback={null}>
-        <FeaturedProducts />
+      {/* -------------------------------------------------------- Top products */}
+      <Suspense fallback={<ProductsSkeleton />}>
+        <TopProducts />
       </Suspense>
 
-      {/* ------------------------------------------------------------- Shelf */}
-      <section aria-labelledby="shelf-title" className="reveal">
-        <SectionHeader
-          id="shelf-title"
-          eyebrow="From the archive"
-          title="On the shelf"
-          link={{ href: '/games?sort=year_asc', label: 'The first cartridges' }}
-        />
-        <div className="relative overflow-hidden card px-4 pt-8 sm:px-6">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-0 from-[rgb(139_92_246/0.14)] to-transparent"
-          />
-          {/* focusable so keyboard users can scroll the shelf */}
-          <ul
-            tabIndex={0}
-            className="relative flex [scrollbar-width:thin] gap-5 overflow-x-auto pt-1 pb-8"
-            aria-label="On the shelf"
-          >
-            {shelf.items.map((g) => (
-              <li key={g.id}>
-                <CartridgeCard
-                  title={g.title}
-                  compat={g.compat}
-                  year={g.firstReleaseYear}
-                  href={`/games/${g.slug}`}
-                  size="sm"
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* ---------------------------------------------------------------- Why us */}
+      <section aria-labelledby="why-title" className="reveal">
+        <h2 id="why-title" className="sr-only">
+          Waarom bij Save Slot kopen?
+        </h2>
+        <ul className="grid gap-6 card p-6 sm:grid-cols-2 sm:p-8 lg:grid-cols-4 lg:divide-x lg:divide-line">
+          {perks.map((p) => (
+            <li key={p.title} className="flex items-center gap-4 lg:px-4 first:lg:pl-0">
+              <Icon name={p.icon} className="size-9 shrink-0 text-primary-soft" strokeWidth={1.5} />
+              <span>
+                <span className="block font-semibold">{p.title}</span>
+                <span className="text-sm text-fg-muted">{p.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <Suspense fallback={null}>
-        <LatestNews />
-      </Suspense>
-
-      {/* -------------------------------------------------------------- CTA */}
+      {/* ------------------------------------------------------- Gaming banner */}
       <section
-        aria-labelledby="cta-title"
-        className="border-gradient relative reveal overflow-hidden rounded-3xl bg-surface/70 px-6 py-14 text-center sm:px-12 sm:py-20"
+        aria-labelledby="gaming-title"
+        className="border-gradient relative reveal overflow-hidden rounded-3xl bg-surface p-8 sm:p-12"
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgb(139_92_246/0.25),transparent_70%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_120%_at_80%_50%,rgb(120_0_255/0.35),transparent_70%)]"
         />
-        <div className="relative">
-          <p className="font-pixel text-[0.625rem] text-gb-text">PRESS START</p>
-          <h2 id="cta-title" className="mx-auto mt-4 max-w-2xl font-heading text-3xl sm:text-5xl">
-            Start your save file today
-          </h2>
-          <p className="mx-auto mt-4 max-w-lg text-fg-muted">
-            Free to use. Your collection stays private unless you choose otherwise.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <PixelButton href="/login?mode=signup" size="lg">
-              Create a save file
-            </PixelButton>
-            <PixelButton href="/shop" size="lg" variant="secondary">
-              Visit the shop
-            </PixelButton>
-          </div>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute right-56 -bottom-24 hidden w-80 opacity-60 lg:block"
+        >
+          <DeviceArt kind="controller" />
         </div>
+        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-6">
+            <Icon
+              name="gamepad"
+              className="hidden size-16 text-primary-soft sm:block"
+              strokeWidth={1.25}
+            />
+            <div>
+              <h2 id="gaming-title" className="font-heading text-3xl sm:text-4xl">
+                Ready to play?
+              </h2>
+              <p className="mt-2 max-w-md text-fg-muted">
+                Ontdek onze gamingcollectie: controllers, games en accessoires voor elke console.
+              </p>
+            </div>
+          </div>
+          <PixelButton
+            href="/shop?category=gaming"
+            size="lg"
+            className="relative self-start sm:self-auto"
+          >
+            Bekijk gaming
+            <Icon name="arrowRight" className="size-4" />
+          </PixelButton>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------- Retro extra */}
+      <section aria-labelledby="retro-title" className="reveal">
+        <SectionHeader
+          id="retro-title"
+          eyebrow="Voor verzamelaars"
+          title="Het Game Boy-archief"
+          description="Zoek elke Game Boy- en Game Boy Color-release op, houd je collectie bij en maak een wishlist."
+          link={{ href: '/games', label: 'Naar het archief' }}
+        />
+        <ul className="grid gap-4 sm:grid-cols-3">
+          {(
+            [
+              ['/games', 'cartridge', 'Archief', 'Alle releases met regio’s en details'],
+              ['/collection', 'library', 'Mijn collectie', 'Cartridges, dozen en handleidingen'],
+              ['/wishlist', 'heart', 'Wishlist', 'Je grails met een maximumprijs'],
+            ] as const
+          ).map(([href, icon, title, text]) => (
+            <li key={href}>
+              <Link href={href} className="group flex card-hover items-center gap-4 card p-5">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#a3e635]/10 text-gb-text">
+                  <Icon name={icon} />
+                </span>
+                <span>
+                  <span className="block font-semibold">{title}</span>
+                  <span className="text-sm text-fg-muted">{text}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   )
 }
 
-/** Newest products when the shop has stock; otherwise a plain teaser for shop + repairs. */
-async function FeaturedProducts() {
-  const products = await getFeaturedProducts(4)
-  if (products.length > 0) {
-    return (
-      <section aria-labelledby="products-title" className="reveal">
-        <SectionHeader
-          id="products-title"
-          eyebrow="Shop"
-          title="Fresh in the shop"
-          link={{ href: '/shop', label: 'All products' }}
-        />
-        <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {products.map((p) => (
-            <li key={p.id}>
-              <ProductCard product={p} />
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
+async function TopProducts() {
+  const products = await getFeaturedProducts(5)
+  if (products.length === 0) return null
   return (
-    <section aria-labelledby="products-title" className="reveal">
-      <SectionHeader id="products-title" eyebrow="Shop & service" title="Play it, fix it" />
-      <div className="grid gap-5 md:grid-cols-2">
-        {(
-          [
-            {
-              href: '/shop',
-              icon: 'bag',
-              title: 'Tested games & hardware',
-              text: 'Game Boy games, consoles and accessories — checked before they ship.',
-              cta: 'Browse products',
-            },
-            {
-              href: '/repairs',
-              icon: 'wrench',
-              title: 'Handheld repairs',
-              text: 'Pick your device and the problem, see a price indication and send a request.',
-              cta: 'Request a repair',
-            },
-          ] as const
-        ).map((x) => (
-          <Link key={x.href} href={x.href} className="group flex card-hover gap-5 card p-7">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-linear-135 from-[#7c3aed] to-[#2563eb] text-white shadow-[0_10px_30px_-10px_rgb(124_58_237/0.9)]">
-              <Icon name={x.icon} className="size-6" />
-            </span>
-            <span>
-              <span className="block font-heading text-xl">{x.title}</span>
-              <span className="mt-1.5 block text-fg-muted">{x.text}</span>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-gbc-text">
-                {x.cta}
-                <Icon
-                  name="arrowRight"
-                  className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </span>
-            </span>
-          </Link>
+    <section aria-labelledby="top-title" className="reveal">
+      <SectionHeader
+        id="top-title"
+        title="Onze top producten"
+        link={{ href: '/shop', label: 'Bekijk alle producten' }}
+        className="mb-6"
+      />
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+        {products.map((p) => (
+          <li key={p.id}>
+            <ProductCard product={p} />
+          </li>
+        ))}
+      </ul>
+      {products.some((p) => p.demo) ? (
+        <p className="mt-4 text-xs text-fg-muted">
+          Voorbeeldproducten: de winkel wordt gevuld, deze artikelen zijn nog niet te koop.
+        </p>
+      ) : null}
+    </section>
+  )
+}
+
+function ProductsSkeleton() {
+  return (
+    <div role="status" className="space-y-6">
+      <span className="sr-only">Producten laden…</span>
+      <Skeleton className="h-9 w-64" />
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Skeleton key={i} className="aspect-[3/4]" />
         ))}
       </div>
-    </section>
+    </div>
+  )
+}
+
+/** Original composition of generic devices under a neon arch. No brands, no logos. */
+function HeroArt() {
+  return (
+    <div aria-hidden className="relative mx-auto aspect-[5/4] w-full max-w-2xl">
+      {/* neon arch */}
+      <div className="absolute inset-x-[8%] top-[6%] bottom-[18%] rounded-t-full border-[3px] border-b-0 border-[#8a1fff] shadow-[0_0_40px_6px_rgb(120_0_255/0.55),inset_0_0_40px_4px_rgb(120_0_255/0.35)]" />
+      <div className="absolute inset-x-[4%] top-[2%] bottom-[16%] rounded-t-full bg-[radial-gradient(closest-side,rgb(120_0_255/0.35),transparent)] blur-2xl" />
+      {/* floor glow */}
+      <div className="absolute inset-x-[5%] bottom-[12%] h-10 rounded-[100%] bg-[radial-gradient(closest-side,rgb(120_0_255/0.7),transparent)] blur-md" />
+      <div className="absolute bottom-[14%] left-[30%] w-[30%] animate-float [--float-rotate:-2deg]">
+        <DeviceArt kind="phone" />
+      </div>
+      <div className="absolute bottom-[14%] left-[50%] w-[30%] animate-float [animation-delay:-2s]">
+        <DeviceArt kind="console" />
+      </div>
+      <div className="absolute bottom-[10%] left-[8%] w-[26%] animate-float [animation-delay:-4s]">
+        <DeviceArt kind="earbuds" />
+      </div>
+      <div className="absolute bottom-[6%] left-[30%] w-[30%] animate-float [animation-delay:-1s]">
+        <DeviceArt kind="controller" />
+      </div>
+      <div className="absolute right-[2%] bottom-[10%] w-[36%] animate-float [--float-rotate:3deg] [animation-delay:-3s]">
+        <DeviceArt kind="handheld" />
+      </div>
+    </div>
   )
 }

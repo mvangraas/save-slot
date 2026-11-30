@@ -144,7 +144,7 @@ const auth: AuthBackend = {
 
   async signUp(email, password) {
     const key = email.toLowerCase()
-    if (db.accounts.has(key)) return fail('An account with this e-mail already exists.')
+    if (db.accounts.has(key)) return fail('Er bestaat al een account met dit e-mailadres.')
     const id = randomUUID()
     const salt = randomBytes(8).toString('hex')
     db.accounts.set(key, { id, email: key, salt, hash: hashPassword(password, salt) })
@@ -162,7 +162,7 @@ const auth: AuthBackend = {
   async signIn(email, password) {
     const account = db.accounts.get(email.toLowerCase())
     if (!account || !timingSafeEqual(account.hash, hashPassword(password, account.salt))) {
-      return fail('Wrong e-mail or password.')
+      return fail('Onjuist e-mailadres of wachtwoord.')
     }
     await startSession(account.id)
     return ok(undefined)

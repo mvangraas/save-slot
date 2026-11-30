@@ -62,10 +62,10 @@ export function SearchBox({
       <label htmlFor={id} className="sr-only">
         Search games
       </label>
-      <div className="group/search flex items-center rounded-2xl border border-line bg-surface/80 shadow-[var(--shadow-card)] backdrop-blur transition-[border-color,box-shadow] duration-200 focus-within:border-[#8b5cf6] focus-within:shadow-[0_0_0_4px_rgb(139_92_246/0.18),0_10px_40px_-15px_rgb(139_92_246/0.6)]">
+      <div className="group/search flex items-center rounded-2xl border border-line bg-surface/80 shadow-[var(--shadow-card)] backdrop-blur transition-[border-color,box-shadow] duration-200 focus-within:border-[#8b5cf6] focus-within:shadow-[0_0_0_4px_rgb(120_0_255/0.18),0_10px_40px_-15px_rgb(120_0_255/0.6)]">
         <span
           aria-hidden
-          className="pl-4 text-fg-muted transition-colors group-focus-within/search:text-[#c4b5fd]"
+          className="pl-4 text-fg-muted transition-colors group-focus-within/search:text-primary-soft"
         >
           <Icon name="search" />
         </span>

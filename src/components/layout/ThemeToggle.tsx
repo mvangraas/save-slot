@@ -13,14 +13,14 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       onClick={() => setHtmlAttribute('data-theme', isLight ? 'dark' : 'light', THEME_KEY)}
       aria-pressed={isLight}
-      title={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+      title={isLight ? 'Donkere modus' : 'Lichte modus'}
       className={cn(
         'inline-flex size-11 items-center justify-center rounded-xl text-fg-muted transition-colors hover:bg-fg/[0.06] hover:text-fg',
         className,
       )}
     >
       <Icon name={isLight ? 'sun' : 'moon'} />
-      <span className="sr-only">Light mode</span>
+      <span className="sr-only">Lichte modus</span>
     </button>
   )
 }

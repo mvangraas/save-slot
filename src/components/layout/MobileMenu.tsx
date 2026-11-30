@@ -1,23 +1,21 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '@/components/ui/Icon'
-import { desktopNav, platformNav } from '@/config/site'
+import { desktopNav, retroNav } from '@/config/site'
 import { cn } from '@/lib/cn'
 import { isActive, navIcon } from './NavList'
 import { ThemeToggle } from './ThemeToggle'
 
-const extra = [
-  { href: '/news', label: 'News' },
-  { href: '/about', label: 'About & sources' },
-]
+const extra = [{ href: '/account', label: 'Mijn account', short: 'Account' }]
 
 /** Header menu for phones and tablets: a sheet that slides down under the header. */
 export function MobileMenu() {
   const [openAt, setOpenAt] = useState<string | null>(null)
   const pathname = usePathname()
+  const category = useSearchParams().get('category')
   // Closes itself on navigation: it is only "open" for the path it was opened on.
   const open = openAt !== null && openAt === pathname
   const id = useId()
@@ -46,7 +44,7 @@ export function MobileMenu() {
         className="inline-flex size-11 items-center justify-center rounded-xl text-fg-muted transition-colors hover:bg-fg/[0.06] hover:text-fg"
       >
         <Icon name={open ? 'close' : 'menu'} />
-        <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+        <span className="sr-only">{open ? 'Menu sluiten' : 'Menu openen'}</span>
       </button>
       {open ? (
         <>
@@ -64,7 +62,7 @@ export function MobileMenu() {
           >
             <ul className="grid gap-1 sm:grid-cols-2">
               {[...desktopNav, ...extra].map((item) => {
-                const active = isActive(item.href, pathname)
+                const active = isActive(item.href, pathname, category)
                 return (
                   <li key={item.href}>
                     <Link
@@ -82,7 +80,7 @@ export function MobileMenu() {
                         aria-hidden
                         className={cn(
                           'grid size-8 place-items-center rounded-lg border border-glass-border',
-                          active ? 'text-[#c4b5fd]' : 'text-fg-muted',
+                          active ? 'border-primary/50 text-primary-soft' : 'text-fg-muted',
                         )}
                       >
                         <Icon name={navIcon(item.href)} className="size-4" />
@@ -93,21 +91,24 @@ export function MobileMenu() {
                 )
               })}
             </ul>
-            <div className="mt-3 flex gap-2 border-t border-line pt-3">
-              {platformNav.map((p) => (
-                <Link
-                  key={p.href}
-                  href={p.href}
-                  onClick={() => setOpenAt(null)}
-                  className={cn(
-                    'flex min-h-11 flex-1 items-center justify-center rounded-xl border border-glass-border text-sm font-semibold',
-                    p.href === '/gb' ? 'text-gb-text' : 'text-gbc-text',
-                  )}
-                >
-                  {p.label}
-                </Link>
+            <p className="mt-4 border-t border-line px-3 pt-4 eyebrow">Game Boy-archief</p>
+            <ul className="mt-1 grid grid-cols-2 gap-1">
+              {retroNav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpenAt(null)}
+                    aria-current={isActive(item.href, pathname) ? 'page' : undefined}
+                    className="flex min-h-11 items-center rounded-xl px-3 text-sm text-fg-muted transition-colors hover:bg-fg/[0.05] hover:text-fg aria-[current=page]:text-fg"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
               ))}
-              <ThemeToggle className="border border-glass-border sm:hidden" />
+            </ul>
+            <div className="mt-3 flex items-center justify-between border-t border-line px-1 pt-3">
+              <span className="px-2 text-sm text-fg-muted">Thema</span>
+              <ThemeToggle className="border border-glass-border" />
             </div>
           </nav>
         </>
@@ -126,7 +127,7 @@ export function MobileMenuFallback() {
         className="inline-flex size-11 items-center justify-center rounded-xl text-fg-muted"
       >
         <Icon name="menu" />
-        <span className="sr-only">Open menu</span>
+        <span className="sr-only">Menu openen</span>
       </button>
     </div>
   )

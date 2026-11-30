@@ -1,25 +1,26 @@
 import Link from 'next/link'
-import { formatEuro } from '@/lib/format'
-import { productConditionLabel, type Product } from '@/lib/shop/types'
-import { ProductVisual, StockBadge } from './ProductVisual'
+import type { Product } from '@/lib/shop/types'
+import { BadgePill, PriceTag, ProductVisual, StockBadge } from './ProductVisual'
+import { QuickAdd } from './QuickAdd'
 
 export function ProductCard({ product: p }: { product: Product }) {
   return (
     <article className="group relative flex h-full card-hover flex-col overflow-hidden card">
-      <ProductVisual image={p.images[0]} name={p.name} />
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <p className="eyebrow !text-[0.6875rem]">
-          {p.categoryName ? `${p.categoryName} · ` : ''}
-          {productConditionLabel[p.condition]}
-        </p>
-        <h3 className="font-sans text-base leading-snug font-semibold">
+      <div className="relative overflow-hidden">
+        <ProductVisual image={p.images[0]} product={p} />
+        {p.badge ? <BadgePill badge={p.badge} className="absolute top-3 left-3" /> : null}
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-4 pt-2">
+        {p.brand ? <p className="text-xs font-medium text-fg-muted">{p.brand}</p> : null}
+        <h3 className="text-[0.9375rem] leading-snug font-medium">
           <Link href={`/shop/${p.slug}`} className="after:absolute after:inset-0 after:rounded-2xl">
             {p.name}
           </Link>
         </h3>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-          <p className="font-heading text-xl">{formatEuro(p.priceCents)}</p>
-          <StockBadge stock={p.stock} />
+        <PriceTag priceCents={p.priceCents} compareAtCents={p.compareAtCents} />
+        <div className="mt-auto space-y-3 pt-1">
+          {p.demo ? null : <StockBadge stock={p.stock} />}
+          <QuickAdd productId={p.id} stock={p.stock} demo={p.demo} name={p.name} />
         </div>
       </div>
     </article>

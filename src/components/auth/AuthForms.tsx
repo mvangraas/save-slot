@@ -20,9 +20,9 @@ export function AuthForms({
 }) {
   const [mode, setMode] = useState<Mode>(initialMode)
   const tabs: [Mode, string][] = [
-    ['signin', 'Sign in'],
-    ['signup', 'New save file'],
-    ...(magicLink ? ([['magic', 'E-mail link']] as [Mode, string][]) : []),
+    ['signin', 'Inloggen'],
+    ['signup', 'Account aanmaken'],
+    ...(magicLink ? ([['magic', 'Inloglink']] as [Mode, string][]) : []),
   ]
   return (
     <div className="space-y-6">
@@ -39,7 +39,7 @@ export function AuthForms({
             className={cn(
               'min-h-11 px-3 font-display text-sm uppercase',
               mode === m
-                ? 'bg-linear-120 from-[#7c3aed] to-[#2563eb] text-white shadow-[0_8px_24px_-10px_rgb(124_58_237/0.8)]'
+                ? 'bg-primary text-white shadow-[0_8px_24px_-10px_rgb(120_0_255/0.8)]'
                 : 'bg-surface-2 text-fg-muted hover:text-fg',
             )}
           >
@@ -49,14 +49,14 @@ export function AuthForms({
       </div>
       <div role="tabpanel" id={`panel-${mode}`} aria-labelledby={`tab-${mode}`}>
         {mode === 'signin' ? (
-          <PasswordForm key="in" action={signInAction} next={next} cta="Continue" />
+          <PasswordForm key="in" action={signInAction} next={next} cta="Inloggen" />
         ) : null}
         {mode === 'signup' ? (
           <PasswordForm
             key="up"
             action={signUpAction}
             next={next}
-            cta="Create save file"
+            cta="Account aanmaken"
             newPassword
           />
         ) : null}
@@ -90,13 +90,13 @@ function PasswordForm({
         error={state.errors?.email}
       />
       <TextField
-        label="Password"
+        label="Wachtwoord"
         name="password"
         type="password"
         autoComplete={newPassword ? 'new-password' : 'current-password'}
         required
         minLength={newPassword ? 8 : undefined}
-        hint={newPassword ? 'At least 8 characters.' : undefined}
+        hint={newPassword ? 'Minstens 8 tekens.' : undefined}
         error={state.errors?.password}
       />
       <FormMessage ok={state.ok} message={state.message} />
@@ -123,7 +123,7 @@ function MagicForm({ next }: { next: string }) {
       />
       <FormMessage ok={state.ok} message={state.message} />
       <SubmitButton size="lg" pendingLabel="SENDING…" pending={pending}>
-        Send link
+        Link versturen
       </SubmitButton>
     </form>
   )

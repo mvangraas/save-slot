@@ -46,5 +46,5 @@ test('cron ingests only Game Boy news, per source, and /news shows it', async ({
   expect(axe.violations).toEqual([])
 
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'LATEST NEWS' })).toBeVisible()
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Nieuws' })).toBeVisible()
 })

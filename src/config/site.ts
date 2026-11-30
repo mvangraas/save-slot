@@ -1,10 +1,10 @@
 export const site = {
   name: 'Save Slot',
-  tagline: 'Your Game Boy collection, saved.',
+  tagline: 'Upgrade je wereld.',
   description:
-    'A collector archive for Game Boy and Game Boy Color: discover every game, track your cartridges, complete your set and keep the memories.',
+    'Apple, gaming en spelcomputers, professionele reparaties en een Game Boy-archief voor verzamelaars. Alles op één plek.',
   disclaimer:
-    'Save Slot is a fan-made collector archive and is not affiliated with, endorsed or sponsored by Nintendo. Game Boy and Game Boy Color are trademarks of Nintendo.',
+    'Save Slot is een zelfstandige winkel en niet verbonden aan Apple, Sony, Microsoft, Samsung of Nintendo. Genoemde merk- en productnamen zijn eigendom van hun respectieve eigenaren.',
 } as const
 
 export type NavItem = {
@@ -18,23 +18,32 @@ export type NavItem = {
 /** Mobile bottom bar: exactly five buttons. */
 export const primaryNav: NavItem[] = [
   { href: '/', label: 'Home', short: 'Home' },
-  { href: '/games', label: 'Games', short: 'Games' },
   { href: '/shop', label: 'Shop', short: 'Shop' },
-  { href: '/repairs', label: 'Repairs', short: 'Repair' },
-  { href: '/collection', label: 'Collection', short: 'Mine' },
+  { href: '/repairs', label: 'Reparaties', short: 'Reparaties' },
+  { href: '/contact', label: 'Contact', short: 'Contact' },
+  { href: '/account', label: 'Account', short: 'Account' },
 ]
 
 /** Desktop header. Items marked xlOnly appear from the xl breakpoint (it gets crowded below). */
 export const desktopNav: NavItem[] = [
   { href: '/', label: 'Home', short: 'Home' },
-  { href: '/games', label: 'Games', short: 'Games' },
   { href: '/shop', label: 'Shop', short: 'Shop' },
-  { href: '/repairs', label: 'Repairs', short: 'Repairs' },
-  { href: '/collection', label: 'Collection', short: 'Mine' },
-  { href: '/wishlist', label: 'Wishlist', short: 'Wish' },
+  { href: '/shop?category=apple', label: 'Apple', short: 'Apple' },
+  { href: '/shop?category=gaming', label: 'Gaming', short: 'Gaming' },
+  { href: '/shop?category=consoles', label: 'Consoles', short: 'Consoles' },
+  { href: '/repairs', label: 'Reparaties', short: 'Reparaties' },
+  { href: '/about', label: 'Over ons', short: 'Over ons', xlOnly: true },
   { href: '/contact', label: 'Contact', short: 'Contact', xlOnly: true },
-  { href: '/stats', label: 'Stats', short: 'Stats', xlOnly: true },
-  { href: '/achievements', label: 'Stickers', short: 'Stickers', xlOnly: true },
+]
+
+/** The Game Boy collector tools, kept as an extra. */
+export const retroNav: NavItem[] = [
+  { href: '/games', label: 'Game Boy-archief', short: 'Archief' },
+  { href: '/collection', label: 'Mijn collectie', short: 'Collectie' },
+  { href: '/wishlist', label: 'Wishlist', short: 'Wishlist' },
+  { href: '/stats', label: 'Statistieken', short: 'Stats' },
+  { href: '/achievements', label: 'Stickers', short: 'Stickers' },
+  { href: '/news', label: 'Nieuws', short: 'Nieuws' },
 ]
 
 /** Personal pages, linked from the collection page (handy on mobile). */

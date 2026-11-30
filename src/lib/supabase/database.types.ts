@@ -703,6 +703,51 @@ export type Database = {
           },
         ]
       }
+      discount_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          ends_at: string | null
+          id: string
+          kind: Database['public']['Enums']['discount_kind']
+          max_uses: number | null
+          min_order_cents: number
+          starts_at: string | null
+          updated_at: string
+          uses: number
+          value: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          kind: Database['public']['Enums']['discount_kind']
+          max_uses?: number | null
+          min_order_cents?: number
+          starts_at?: string | null
+          updated_at?: string
+          uses?: number
+          value: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          kind?: Database['public']['Enums']['discount_kind']
+          max_uses?: number | null
+          min_order_cents?: number
+          starts_at?: string | null
+          updated_at?: string
+          uses?: number
+          value?: number
+        }
+        Relationships: []
+      }
       product_categories: {
         Row: {
           created_at: string
@@ -729,6 +774,12 @@ export type Database = {
       }
       products: {
         Row: {
+          badge: Database['public']['Enums']['product_badge'] | null
+          brand: string | null
+          compare_at_cents: number | null
+          featured: boolean
+          search_all: string | null
+          sold_count: number
           active: boolean
           category_id: string | null
           condition: Database['public']['Enums']['product_condition']
@@ -745,6 +796,12 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          badge?: Database['public']['Enums']['product_badge'] | null
+          brand?: string | null
+          compare_at_cents?: number | null
+          featured?: boolean
+          search_all?: string | null
+          sold_count?: number
           active?: boolean
           category_id?: string | null
           condition?: Database['public']['Enums']['product_condition']
@@ -761,6 +818,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          badge?: Database['public']['Enums']['product_badge'] | null
+          brand?: string | null
+          compare_at_cents?: number | null
+          featured?: boolean
+          search_all?: string | null
+          sold_count?: number
           active?: boolean
           category_id?: string | null
           condition?: Database['public']['Enums']['product_condition']
@@ -823,6 +886,8 @@ export type Database = {
       }
       orders: {
         Row: {
+          discount_cents: number
+          discount_code: string | null
           address: Json
           created_at: string
           currency: string
@@ -843,6 +908,8 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          discount_cents?: number
+          discount_code?: string | null
           address: Json
           created_at?: string
           currency?: string
@@ -863,6 +930,8 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          discount_cents?: number
+          discount_code?: string | null
           address?: Json
           created_at?: string
           currency?: string
@@ -928,6 +997,7 @@ export type Database = {
       }
       repair_devices: {
         Row: {
+          device_group: string
           active: boolean
           id: string
           name: string
@@ -935,6 +1005,7 @@ export type Database = {
           sort: number
         }
         Insert: {
+          device_group?: string
           active?: boolean
           id?: string
           name: string
@@ -942,6 +1013,7 @@ export type Database = {
           sort?: number
         }
         Update: {
+          device_group?: string
           active?: boolean
           id?: string
           name?: string
@@ -952,6 +1024,7 @@ export type Database = {
       }
       repair_issues: {
         Row: {
+          applies_to: string[] | null
           active: boolean
           description: string
           id: string
@@ -960,6 +1033,7 @@ export type Database = {
           sort: number
         }
         Insert: {
+          applies_to?: string[] | null
           active?: boolean
           description?: string
           id?: string
@@ -968,6 +1042,7 @@ export type Database = {
           sort?: number
         }
         Update: {
+          applies_to?: string[] | null
           active?: boolean
           description?: string
           id?: string
@@ -1302,6 +1377,8 @@ export type Database = {
       visibility: 'private' | 'unlisted' | 'public'
       wish_priority: 'high' | 'medium' | 'low'
       product_condition: 'new' | 'used' | 'refurbished'
+      product_badge: 'new' | 'popular' | 'sale'
+      discount_kind: 'percent' | 'fixed'
       order_status:
         | 'pending_payment'
         | 'paid'

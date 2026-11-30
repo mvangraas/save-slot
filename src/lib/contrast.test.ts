@@ -36,6 +36,13 @@ const textPairs: [string, string, string][] = [
   ['Dark active fill', 'lcd-900', 'lcd-200'],
   ['Dark error text', '#fda4af', 'shell-900'],
   ['Dark success text', '#86efac', 'shell-900'],
+  // spec palette: #050505 background, #111116 cards, #7800ff accent
+  ['Body on background', '#ffffff', '#050505'],
+  ['Muted on background', '#a1a1aa', '#050505'],
+  ['Muted on card', '#a1a1aa', '#111116'],
+  ['White on accent button', '#ffffff', 'primary'],
+  ['White on accent hover', '#ffffff', 'primary-hover'],
+  ['Soft accent links on card', 'primary-soft', '#111116'],
   // gradient buttons and active pills: every stop
   ['Gradient stop violet', '#ffffff', '#7c3aed'],
   ['Gradient stop indigo', '#ffffff', '#4f46e5'],

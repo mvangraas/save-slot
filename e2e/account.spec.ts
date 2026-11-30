@@ -7,10 +7,10 @@ const PASSWORD = 'press-start-123'
 
 async function signUp(page: Page, email = newEmail()) {
   await page.goto('/login?mode=signup')
-  await page.getByRole('tab', { name: 'New save file' }).click()
+  await page.getByRole('tab', { name: 'Account aanmaken' }).click()
   await page.getByLabel('E-mail').fill(email)
-  await page.getByLabel('Password').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Create save file' }).click()
+  await page.getByLabel('Wachtwoord').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Account aanmaken' }).click()
   await expect(page).toHaveURL(/\/collection$/)
   return email
 }
@@ -18,15 +18,15 @@ async function signUp(page: Page, email = newEmail()) {
 test('collection requires sign-in and returns you afterwards', async ({ page }) => {
   await page.goto('/collection?tab=gb')
   await expect(page).toHaveURL(/\/login\?next=%2Fcollection%3Ftab%3Dgb/)
-  await expect(page.getByRole('heading', { name: 'PRESS START' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Inloggen', level: 1 })).toBeVisible()
 })
 
 test('sign-up validates input', async ({ page }) => {
   await page.goto('/login')
-  await page.getByRole('tab', { name: 'New save file' }).click()
+  await page.getByRole('tab', { name: 'Account aanmaken' }).click()
   await page.getByLabel('E-mail').fill('not-an-email')
-  await page.getByLabel('Password').fill('short')
-  await page.getByRole('button', { name: 'Create save file' }).click()
+  await page.getByLabel('Wachtwoord').fill('short')
+  await page.getByRole('button', { name: 'Account aanmaken' }).click()
   await expect(page.getByText('Enter a valid e-mail address.')).toBeVisible()
   await expect(page.getByText('Use at least 8 characters.')).toBeVisible()
 })
@@ -90,8 +90,8 @@ test('full loop: sign up → add a copy → it appears on the shelf → edit →
   expect(csv.headers()['content-disposition']).toContain('save-slot-collection')
   expect(await csv.text()).toContain('Tetris,gb,gb,eu')
 
-  // Home shows the cabinet
-  await page.goto('/')
+  // The account page shows the cabinet
+  await page.goto('/account')
   await expect(page.getByRole('heading', { name: /WELCOME BACK/ })).toBeVisible()
   await expect(
     page
@@ -118,16 +118,16 @@ test('sign out, wrong password, sign back in keeps your data', async ({ page }) 
 
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Sign out' }).click()
-  await expect(page.getByRole('link', { name: 'Sign in' }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Inloggen' }).first()).toBeVisible()
 
   await page.goto('/login')
   await page.getByLabel('E-mail').fill(email)
-  await page.getByLabel('Password').fill('wrong-password')
-  await page.getByRole('button', { name: 'Continue' }).click()
-  await expect(page.getByText('Wrong e-mail or password.')).toBeVisible()
+  await page.getByLabel('Wachtwoord').fill('wrong-password')
+  await page.getByRole('button', { name: 'Inloggen' }).click()
+  await expect(page.getByText('Onjuist e-mailadres of wachtwoord.')).toBeVisible()
 
-  await page.getByLabel('Password').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByLabel('Wachtwoord').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Inloggen' }).click()
   await expect(page).toHaveURL(/\/collection$/)
   await expect(
     page
@@ -162,7 +162,7 @@ test('profile settings save and validate', async ({ page }) => {
   await page.getByLabel('Display name').fill('Merijn')
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByText('PROGRESS SAVED')).toBeVisible()
-  await page.goto('/')
+  await page.goto('/account')
   await expect(page.getByRole('heading', { name: 'WELCOME BACK, MERIJN' })).toBeVisible()
 })
 

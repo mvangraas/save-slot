@@ -14,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<'/legal/[doc]'>): Promise<Metadata> {
   const { doc } = await params
-  return isDoc(doc) ? { title: LEGAL_TITLES[doc] } : { title: 'Not found' }
+  return isDoc(doc) ? { title: LEGAL_TITLES[doc] } : { title: 'Niet gevonden' }
 }
 
 export default async function LegalPage({ params }: PageProps<'/legal/[doc]'>) {
@@ -24,21 +24,21 @@ export default async function LegalPage({ params }: PageProps<'/legal/[doc]'>) {
   const b = readShopConfig().business
   return (
     <article className="mx-auto max-w-prose space-y-6 card p-6 sm:p-10">
-      <h1 className="font-heading text-xl leading-tight">{LEGAL_TITLES[doc].toUpperCase()}</h1>
+      <h1 className="font-heading text-3xl leading-tight">{LEGAL_TITLES[doc]}</h1>
       {text ? (
         <>
           <LegalText text={text} />
           {b ? (
             <p className="border-t border-line pt-4 text-sm">
               {b.legalName} · KvK {b.kvk}
-              {b.vatId ? ` · VAT ${b.vatId}` : ''} · {b.email}
+              {b.vatId ? ` · btw ${b.vatId}` : ''} · {b.email}
             </p>
           ) : null}
         </>
       ) : (
         <p>
-          This document has not been published yet. Ordering and repair requests stay closed until
-          it is.
+          Dit document is nog niet gepubliceerd. Bestellen en reparaties aanvragen blijven gesloten
+          tot het online staat.
         </p>
       )}
     </article>

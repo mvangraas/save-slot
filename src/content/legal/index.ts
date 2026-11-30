@@ -16,8 +16,8 @@ export const LEGAL_TEXTS: Record<LegalDoc, string | null> = {
 }
 
 export const LEGAL_TITLES: Record<LegalDoc, string> = {
-  terms: 'Terms and conditions',
-  privacy: 'Privacy statement',
-  'shipping-returns': 'Shipping and returns',
-  warranty: 'Warranty',
+  terms: 'Algemene voorwaarden',
+  privacy: 'Privacyverklaring',
+  'shipping-returns': 'Verzenden en retourneren',
+  warranty: 'Garantie',
 }

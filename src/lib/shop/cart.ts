@@ -84,7 +84,39 @@ export const cart = {
   },
   clear() {
     write([])
+    setDiscountCode('')
   },
 }
 
 export const cartCount = (lines: CartLine[]) => lines.reduce((n, l) => n + l.quantity, 0)
+
+/** The discount code the customer applied in the cart (checked again at checkout). */
+const DISCOUNT_KEY = 'saveslot:discount'
+const DISCOUNT_EVENT = 'saveslot:discount'
+
+export function useDiscountCode(): string {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener(DISCOUNT_EVENT, onChange)
+      return () => window.removeEventListener(DISCOUNT_EVENT, onChange)
+    },
+    () => {
+      try {
+        return localStorage.getItem(DISCOUNT_KEY) ?? ''
+      } catch {
+        return ''
+      }
+    },
+    () => '',
+  )
+}
+
+export function setDiscountCode(code: string) {
+  try {
+    if (code) localStorage.setItem(DISCOUNT_KEY, code)
+    else localStorage.removeItem(DISCOUNT_KEY)
+  } catch {
+    // ignore
+  }
+  window.dispatchEvent(new Event(DISCOUNT_EVENT))
+}

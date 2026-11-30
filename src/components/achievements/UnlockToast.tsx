@@ -50,7 +50,7 @@ export function UnlockToast({ unlocked, cookieName }: { unlocked: Unlock[]; cook
       {visible.map((u) => (
         <div
           key={u.code}
-          className="border-gradient pointer-events-auto flex w-full max-w-sm animate-toast-in items-center gap-3 rounded-2xl glass !bg-surface/95 p-3 text-fg shadow-[0_30px_60px_-20px_rgb(0_0_0/0.85),0_0_40px_-15px_rgb(139_92_246/0.7)]"
+          className="border-gradient pointer-events-auto flex w-full max-w-sm animate-toast-in items-center gap-3 rounded-2xl glass !bg-surface/95 p-3 text-fg shadow-[0_30px_60px_-20px_rgb(0_0_0/0.85),0_0_40px_-15px_rgb(120_0_255/0.7)]"
         >
           <span
             className={cn(
