@@ -118,7 +118,12 @@ test('sign out, wrong password, sign back in keeps your data', async ({ page }) 
 
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Sign out' }).click()
-  await expect(page.getByRole('link', { name: 'Inloggen' }).first()).toBeVisible()
+  await expect(
+    page
+      .getByRole('link', { name: 'Inloggen' })
+      .or(page.getByRole('button', { name: 'Menu openen' }))
+      .first(),
+  ).toBeVisible()
 
   await page.goto('/login')
   await page.getByLabel('E-mail').fill(email)

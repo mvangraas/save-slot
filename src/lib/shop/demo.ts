@@ -9,14 +9,15 @@ export const DEMO_CATEGORIES: Category[] = [
   { id: 'demo-cat-apple', slug: 'apple', name: 'Apple', sort: 0 },
   { id: 'demo-cat-gaming', slug: 'gaming', name: 'Gaming', sort: 1 },
   { id: 'demo-cat-consoles', slug: 'consoles', name: 'Spelcomputers', sort: 2 },
-  { id: 'demo-cat-retro', slug: 'retro', name: 'Retro & Game Boy', sort: 3 },
+  { id: 'demo-cat-accessoires', slug: 'accessoires', name: 'Accessoires', sort: 3 },
+  { id: 'demo-cat-retro', slug: 'retro', name: 'Retro & Game Boy', sort: 4 },
 ]
 
 type Seed = {
   slug: string
   name: string
   brand: string
-  category: 'apple' | 'gaming' | 'consoles' | 'retro'
+  category: 'apple' | 'gaming' | 'consoles' | 'accessoires' | 'retro'
   price: number
   compareAt?: number
   badge?: Product['badge']
@@ -106,7 +107,7 @@ const seeds: Seed[] = [
     slug: 'voorbeeld-dualsense-controller',
     name: 'DualSense draadloze controller',
     brand: 'Sony',
-    category: 'gaming',
+    category: 'accessoires',
     price: 7499,
     description: 'Controller met haptische feedback en adaptieve triggers.',
   },

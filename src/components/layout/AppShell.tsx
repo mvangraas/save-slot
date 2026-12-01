@@ -1,6 +1,5 @@
 import { Suspense, type ReactNode } from 'react'
 import { UnlockToasts } from '@/components/achievements/UnlockToasts'
-import { BottomNav } from './BottomNav'
 import { Footer } from './Footer'
 import { ShellHeader } from './ShellHeader'
 import { SoundFx } from './SoundFx'
@@ -15,11 +14,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         Naar de inhoud
       </a>
       <ShellHeader />
-      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 sm:px-6 sm:pt-12">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 sm:px-6 sm:pt-12">
         {children}
       </main>
       <Footer />
-      <BottomNav />
       <Suspense fallback={null}>
         <UnlockToasts />
       </Suspense>

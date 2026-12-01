@@ -1,9 +1,9 @@
 import Link from 'next/link'
-import { Icon, type IconName } from '@/components/ui/Icon'
+import type { IconName } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
 import type { NavItem } from '@/config/site'
 
-const NAV_CATEGORIES = ['apple', 'gaming', 'consoles']
+const NAV_CATEGORIES = ['gaming']
 
 /**
  * Whether a nav link is the current page. Links with ?category= (Apple, Gaming, Consoles)
@@ -64,60 +64,17 @@ export function DesktopNavList({
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'group relative inline-flex min-h-10 items-center rounded-lg px-2.5 text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-200 xl:px-3.5',
-                active ? 'text-fg' : 'text-fg-muted hover:text-fg',
+                active ? 'text-primary' : 'text-fg hover:text-primary',
               )}
             >
               {item.label}
               <span
                 aria-hidden
                 className={cn(
-                  'absolute inset-x-2.5 -bottom-[13px] h-0.5 origin-center rounded-full bg-primary shadow-[0_0_12px_rgb(120_0_255/0.9)] transition-transform duration-300',
+                  'absolute inset-x-2.5 bottom-0.5 h-0.5 origin-center rounded-full bg-primary transition-transform duration-300',
                   active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-50',
                 )}
               />
-            </Link>
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
-/** Mobile bottom tab bar with icons. */
-export function BottomNavList({
-  items,
-  pathname,
-  category = null,
-}: {
-  items: NavItem[]
-  pathname: string | null
-  category?: string | null
-}) {
-  return (
-    <ul className="grid grid-cols-5 px-1">
-      {items.map((item) => {
-        const active = isActive(item.href, pathname, category)
-        return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'relative flex min-h-15 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium transition-colors',
-                active ? 'text-fg' : 'text-fg-muted hover:text-fg',
-              )}
-            >
-              <span
-                aria-hidden
-                className={cn(
-                  'grid h-7 w-12 place-items-center rounded-full transition-all duration-300',
-                  active &&
-                    'bg-primary/25 text-primary-soft shadow-[0_0_18px_-4px_rgb(120_0_255/0.8)]',
-                )}
-              >
-                <Icon name={navIcon(item.href)} className="size-[1.15rem]" />
-              </span>
-              <span>{item.short}</span>
             </Link>
           </li>
         )

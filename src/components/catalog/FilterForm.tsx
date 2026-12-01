@@ -82,7 +82,7 @@ export function FilterForm({ basePath, query, facets, view, presetPlatform, filt
             {(['grid', 'list'] as const).map((v) => (
               <label
                 key={v}
-                className="relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface/80 px-3 font-display text-xs font-semibold uppercase transition-colors has-[:checked]:border-transparent has-[:checked]:bg-primary has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus"
+                className="relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface/80 px-3 font-display text-xs font-semibold uppercase transition-colors has-[:checked]:border-transparent has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus"
               >
                 <input
                   type="radio"

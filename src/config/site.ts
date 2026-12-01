@@ -1,6 +1,6 @@
 export const site = {
   name: 'Save Slot',
-  tagline: 'Upgrade je wereld.',
+  tagline: 'Tech · Games · Reparaties',
   description:
     'Apple, gaming en spelcomputers, professionele reparaties en een Game Boy-archief voor verzamelaars. Alles op één plek.',
   disclaimer:
@@ -15,25 +15,21 @@ export type NavItem = {
   xlOnly?: boolean
 }
 
-/** Mobile bottom bar: exactly five buttons. */
-export const primaryNav: NavItem[] = [
-  { href: '/', label: 'Home', short: 'Home' },
-  { href: '/shop', label: 'Shop', short: 'Shop' },
-  { href: '/repairs', label: 'Reparaties', short: 'Reparaties' },
-  { href: '/contact', label: 'Contact', short: 'Contact' },
-  { href: '/account', label: 'Account', short: 'Account' },
-]
-
 /** Desktop header. Items marked xlOnly appear from the xl breakpoint (it gets crowded below). */
 export const desktopNav: NavItem[] = [
   { href: '/', label: 'Home', short: 'Home' },
   { href: '/shop', label: 'Shop', short: 'Shop' },
-  { href: '/shop?category=apple', label: 'Apple', short: 'Apple' },
   { href: '/shop?category=gaming', label: 'Gaming', short: 'Gaming' },
-  { href: '/shop?category=consoles', label: 'Consoles', short: 'Consoles' },
   { href: '/repairs', label: 'Reparaties', short: 'Reparaties' },
-  { href: '/about', label: 'Over ons', short: 'Over ons', xlOnly: true },
-  { href: '/contact', label: 'Contact', short: 'Contact', xlOnly: true },
+  { href: '/about', label: 'Over ons', short: 'Over ons' },
+  { href: '/contact', label: 'Contact', short: 'Contact' },
+]
+
+/** Extra shop categories in the mobile menu. */
+export const categoryNav: NavItem[] = [
+  { href: '/shop?category=apple', label: 'Apple', short: 'Apple' },
+  { href: '/shop?category=consoles', label: 'Spelcomputers', short: 'Consoles' },
+  { href: '/shop?category=retro', label: 'Retro & Game Boy', short: 'Retro' },
 ]
 
 /** The Game Boy collector tools, kept as an extra. */

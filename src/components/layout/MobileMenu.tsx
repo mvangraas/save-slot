@@ -4,12 +4,16 @@ import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '@/components/ui/Icon'
-import { desktopNav, retroNav } from '@/config/site'
+import { categoryNav, desktopNav, retroNav } from '@/config/site'
 import { cn } from '@/lib/cn'
 import { isActive, navIcon } from './NavList'
 import { ThemeToggle } from './ThemeToggle'
 
-const extra = [{ href: '/account', label: 'Mijn account', short: 'Account' }]
+const extra = [
+  ...categoryNav,
+  { href: '/shop/cart', label: 'Winkelwagen', short: 'Winkelwagen' },
+  { href: '/account', label: 'Mijn account', short: 'Account' },
+]
 
 /** Header menu for phones and tablets: a sheet that slides down under the header. */
 export function MobileMenu() {
@@ -41,7 +45,7 @@ export function MobileMenu() {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpenAt(open ? null : pathname)}
-        className="inline-flex size-11 items-center justify-center rounded-xl text-fg-muted transition-colors hover:bg-fg/[0.06] hover:text-fg"
+        className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-surface text-fg transition-colors hover:border-primary hover:text-primary"
       >
         <Icon name={open ? 'close' : 'menu'} />
         <span className="sr-only">{open ? 'Menu sluiten' : 'Menu openen'}</span>
@@ -60,6 +64,25 @@ export function MobileMenu() {
             aria-label="Menu"
             className="absolute inset-x-2 top-[calc(100%+0.5rem)] z-40 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl glass !bg-surface p-3 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)] transition-[opacity,transform] duration-300 ease-out starting:-translate-y-2 starting:opacity-0"
           >
+            <form role="search" action="/shop" className="mb-3 flex gap-2">
+              <label htmlFor={`${id}-q`} className="sr-only">
+                Zoek in de shop
+              </label>
+              <input
+                id={`${id}-q`}
+                name="q"
+                type="search"
+                placeholder="Zoek een product"
+                className="min-h-11 flex-1 rounded-xl border border-line bg-bg px-3 text-base text-fg placeholder:text-fg-muted"
+              />
+              <button
+                type="submit"
+                className="grid size-11 place-items-center rounded-xl bg-primary text-on-primary"
+              >
+                <Icon name="search" />
+                <span className="sr-only">Zoeken</span>
+              </button>
+            </form>
             <ul className="grid gap-1 sm:grid-cols-2">
               {[...desktopNav, ...extra].map((item) => {
                 const active = isActive(item.href, pathname, category)
@@ -124,7 +147,7 @@ export function MobileMenuFallback() {
       <button
         type="button"
         aria-expanded={false}
-        className="inline-flex size-11 items-center justify-center rounded-xl text-fg-muted"
+        className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-surface text-fg transition-colors hover:border-primary hover:text-primary"
       >
         <Icon name="menu" />
         <span className="sr-only">Menu openen</span>

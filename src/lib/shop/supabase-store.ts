@@ -2,6 +2,7 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { extFor } from '@/lib/backend/limits'
 import type { Database, Json } from '@/lib/supabase/database.types'
+import { asList } from './catalog'
 import { groupCustomers } from './customers'
 import type {
   Address,
@@ -239,20 +240,17 @@ export function createSupabaseShopStore(read: DB, admin: DB | null): ShopStore {
       const db = opts?.includeInactive ? write() : read
       let query = db.from('products').select(productSelect, { count: 'exact' })
       if (!opts?.includeInactive) query = query.eq('active', true)
-      if (q.category) {
-        const { data: cat } = await read
-          .from('product_categories')
-          .select('id')
-          .eq('slug', q.category)
-          .maybeSingle()
-        if (!cat) return { items: [], total: 0 }
-        query = query.eq('category_id', cat.id)
-      }
-      if (q.brand)
-        query = query.ilike(
-          'brand',
-          q.brand.replace(/[%_\\]/g, (m) => `\\${m}`),
+      const cats = asList(q.category)
+      if (cats.length > 0) {
+        const { data } = await read.from('product_categories').select('id').in('slug', cats)
+        if (!data?.length) return { items: [], total: 0 }
+        query = query.in(
+          'category_id',
+          data.map((c) => c.id),
         )
+      }
+      const brands = asList(q.brand)
+      if (brands.length > 0) query = query.in('brand', brands)
       if (q.condition) query = query.eq('condition', q.condition)
       if (q.inStock) query = query.gt('stock', 0)
       if (q.minPriceCents !== undefined) query = query.gte('price_cents', q.minPriceCents)

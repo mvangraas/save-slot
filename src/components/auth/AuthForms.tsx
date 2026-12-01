@@ -39,7 +39,7 @@ export function AuthForms({
             className={cn(
               'min-h-11 px-3 font-display text-sm uppercase',
               mode === m
-                ? 'bg-primary text-white shadow-[0_8px_24px_-10px_rgb(120_0_255/0.8)]'
+                ? 'bg-primary text-on-primary shadow-[0_8px_24px_-10px_rgb(46_230_198/0.8)]'
                 : 'bg-surface-2 text-fg-muted hover:text-fg',
             )}
           >

@@ -1,20 +1,36 @@
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
 
-/** Original pixel mark: a cartridge with a save-heart. Not based on any Nintendo artwork. */
+/** The Save Slot app icon: a handheld with a "save" screen on a teal tile with an orange edge. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 12 14"
+      viewBox="0 0 48 52"
       aria-hidden
       shapeRendering="crispEdges"
-      className={cn('h-7 w-6', className)}
+      className={cn('h-10 w-9', className)}
     >
-      <path fill="var(--color-shell-300)" d="M0 0h10v1h1v1h1v12H0z" />
-      <path fill="var(--color-shell-600)" d="M1 1h8v1H1zM1 3h8v1H1z" />
-      <path fill="var(--color-lcd-200)" d="M2 5h8v7H2z" />
-      <path fill="var(--color-lcd-900)" d="M4 7h1v1h1V7h1v2H6v1H5V9H4z" />
+      <rect x="0" y="4" width="48" height="48" rx="12" fill="#ff8a3d" />
+      <rect x="0" y="0" width="48" height="48" rx="12" fill="#2ee6c6" />
+      {/* handheld */}
+      <path fill="#07121a" d="M12 8h21l3 3v29H12z" />
+      {/* screen */}
+      <rect x="15" y="12" width="18" height="13" fill="#f2f6f7" />
+      <path fill="#07121a" d="M23 14h2v4h3v2h-3v3h-2v-3h-3v-2h3z" />
+      {/* buttons */}
+      <rect x="15" y="30" width="4" height="4" fill="#ff8a3d" />
+      <rect x="21" y="30" width="4" height="4" fill="#ff8a3d" />
+      <rect x="27" y="30" width="4" height="4" fill="#3b5561" />
     </svg>
+  )
+}
+
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span className={cn('font-pixel text-[0.8125rem] leading-none tracking-tight', className)}>
+      <span className="text-primary">Save</span>
+      <span className="text-cream">Slot</span>
+    </span>
   )
 }
 
@@ -24,13 +40,9 @@ export function Logo({ className }: { className?: string }) {
       href="/"
       className={cn('group inline-flex min-h-11 shrink-0 items-center gap-2.5', className)}
     >
-      <span className="relative grid size-9 place-items-center rounded-xl border border-glass-border bg-surface-2/80 shadow-[0_0_24px_-6px_rgb(120_0_255/0.6)] transition-shadow duration-300 group-hover:shadow-[0_0_30px_-4px_rgb(34_211_238/0.7)]">
-        <LogoMark className="h-[1.375rem] w-[1.125rem]" />
-      </span>
-      <span className="font-pixel text-[0.75rem] leading-none tracking-tight">
-        <span className="text-gb-text">SAVE</span>
-        <span className="text-fg">SLOT</span>
-      </span>
+      <LogoMark className="transition-transform duration-300 group-hover:-rotate-6" />
+      <Wordmark />
+      <span className="sr-only">Save Slot, naar de homepage</span>
     </Link>
   )
 }

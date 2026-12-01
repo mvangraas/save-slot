@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { AutoSubmitSelect } from '@/components/forms/AutoSubmit'
 import { inputCls } from '@/components/forms/fieldStyles'
+import { MASCOT, Mascot } from '@/components/brand/Mascot'
 import { EmptyState } from '@/components/retro/EmptyState'
 import { PixelButton } from '@/components/retro/PixelButton'
 import { ProductCard } from '@/components/shop/ProductCard'
@@ -14,28 +15,26 @@ import { cn } from '@/lib/cn'
 import { shopBrands, shopCategories, shopListing } from '@/lib/shop'
 import { checkoutAvailability } from '@/lib/shop/availability'
 import { productQuerySchema } from '@/lib/shop/schemas'
-import {
-  PRODUCT_CONDITIONS,
-  PRODUCT_SORTS,
-  productConditionLabel,
-  productSortLabel,
-} from '@/lib/shop/types'
+import { PRODUCT_SORTS, productSortLabel } from '@/lib/shop/types'
 
 export const metadata: Metadata = {
   title: 'Shop',
   description:
-    'Apple, gaming en spelcomputers: iPhone, AirPods, PlayStation, Xbox, Nintendo Switch, controllers en retro.',
+    'Apple, gaming en spelcomputers: iPhone, AirPods, PlayStation, Xbox, Nintendo Switch, controllers, accessoires en refurbished.',
 }
 
 const PAGE_SIZE = 24
 
 export default function ShopPage({ searchParams }: PageProps<'/shop'>) {
   return (
-    <Suspense fallback={<PageSkeleton label="Producten laden" cards={8} />}>
+    <Suspense fallback={<PageSkeleton label="Producten laden" cards={6} />}>
       <ShopBody searchParams={searchParams} />
     </Suspense>
   )
 }
+
+const checkboxCls =
+  'size-5 shrink-0 rounded border-line accent-[var(--color-primary)] focus-visible:outline-2'
 
 async function ShopBody({ searchParams }: { searchParams: PageProps<'/shop'>['searchParams'] }) {
   await connection() // live stock and prices: never prerender at build time
@@ -43,8 +42,8 @@ async function ShopBody({ searchParams }: { searchParams: PageProps<'/shop'>['se
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
   const parsed = productQuerySchema.parse({
     q: one(raw.q),
-    category: one(raw.category),
-    brand: one(raw.brand),
+    category: raw.category,
+    brand: raw.brand,
     condition: one(raw.condition),
     min: one(raw.min),
     max: one(raw.max),
@@ -59,127 +58,148 @@ async function ShopBody({ searchParams }: { searchParams: PageProps<'/shop'>['se
     shopBrands(),
     shopListing({ ...q, pageSize: PAGE_SIZE }),
   ])
-  const category = categories.find((c) => c.slug === q.category)
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const filtered = Boolean(
-    q.q || q.brand || q.condition || q.inStock || min !== undefined || max !== undefined,
+    q.q ||
+    q.category.length ||
+    q.brand.length ||
+    q.condition ||
+    q.inStock ||
+    min !== undefined ||
+    max !== undefined,
   )
-  const href = (over: Record<string, string | number | undefined>) => {
+  const params = (page?: number) => {
     const p = new URLSearchParams()
-    const v: Record<string, string | number | undefined> = {
-      q: q.q,
-      category: q.category,
-      brand: q.brand,
-      condition: q.condition,
-      min: min === undefined ? undefined : min / 100,
-      max: max === undefined ? undefined : max / 100,
-      inStock: q.inStock ? '1' : undefined,
-      sort: q.sort === 'popular' ? undefined : q.sort,
-      ...over,
-    }
-    for (const [k, val] of Object.entries(v))
-      if (val !== undefined && val !== '') p.set(k, String(val))
+    if (q.q) p.set('q', q.q)
+    for (const c of q.category) p.append('category', c)
+    for (const b of q.brand) p.append('brand', b)
+    if (q.condition) p.set('condition', q.condition)
+    if (min !== undefined) p.set('min', String(min / 100))
+    if (max !== undefined) p.set('max', String(max / 100))
+    if (q.inStock) p.set('inStock', '1')
+    if (q.sort !== 'popular') p.set('sort', q.sort)
+    if (page && page > 1) p.set('page', String(page))
     const s = p.toString()
     return s ? `/shop?${s}` : '/shop'
   }
+  const single = q.category.length === 1 ? categories.find((c) => c.slug === q.category[0]) : null
+  const title = single?.name ?? (q.q ? `Zoeken: “${q.q}”` : 'Shop')
   const checkout = checkoutAvailability()
-  const title = category?.name ?? (q.q ? `Zoekresultaten voor “${q.q}”` : 'Alle producten')
 
+  /** The filter form; rendered twice (phone drawer, desktop sidebar), so ids get a prefix. */
   const filters = (prefix: string) => (
-    <form role="search" aria-label="Producten filteren" action="/shop" className="space-y-5">
-      {q.category ? <input type="hidden" name="category" value={q.category} /> : null}
+    <form action="/shop" aria-label="Producten filteren" className="space-y-4">
+      {q.q ? <input type="hidden" name="q" value={q.q} /> : null}
       <input type="hidden" name="sort" value={q.sort} />
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium">Zoeken</span>
-        <input
-          name="q"
-          type="search"
-          defaultValue={q.q ?? ''}
-          placeholder="Bijv. controller"
-          className={inputCls}
-        />
-      </label>
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium">Merk</span>
-        <select name="brand" defaultValue={q.brand ?? ''} className={inputCls}>
-          <option value="">Alle merken</option>
-          {brands.map((b) => (
-            <option key={b} value={b}>
-              {b}
-            </option>
+      <fieldset className="card p-5">
+        <legend className="sr-only">Categorie</legend>
+        <p aria-hidden className="mb-3 font-heading text-lg">
+          Categorie
+        </p>
+        <ul className="space-y-1">
+          {categories.map((c) => (
+            <li key={c.id}>
+              <label className="flex min-h-10 cursor-pointer items-center gap-3">
+                <input
+                  type="checkbox"
+                  name="category"
+                  value={c.slug}
+                  defaultChecked={q.category.includes(c.slug)}
+                  className={checkboxCls}
+                />
+                {c.name}
+              </label>
+            </li>
           ))}
-        </select>
-      </label>
-      <fieldset className="space-y-1.5">
-        <legend className="mb-1.5 text-sm font-medium">Prijs (€)</legend>
+          <li>
+            <label className="flex min-h-10 cursor-pointer items-center gap-3">
+              <input
+                type="checkbox"
+                name="condition"
+                value="refurbished"
+                defaultChecked={q.condition === 'refurbished'}
+                className={checkboxCls}
+              />
+              Refurbished
+            </label>
+          </li>
+        </ul>
+      </fieldset>
+      {brands.length > 0 ? (
+        <fieldset className="card p-5">
+          <legend className="sr-only">Merk</legend>
+          <p aria-hidden className="mb-3 font-heading text-lg">
+            Merk
+          </p>
+          <ul className="space-y-1">
+            {brands.map((b) => (
+              <li key={b}>
+                <label className="flex min-h-10 cursor-pointer items-center gap-3">
+                  <input
+                    type="checkbox"
+                    name="brand"
+                    value={b}
+                    defaultChecked={q.brand.includes(b)}
+                    className={checkboxCls}
+                  />
+                  {b}
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      ) : null}
+      <fieldset className="space-y-3 card p-5">
+        <legend className="sr-only">Prijs en voorraad</legend>
+        <p aria-hidden className="font-heading text-lg">
+          Prijs
+        </p>
         <div className="flex items-center gap-2">
-          <label className="sr-only" htmlFor={`${prefix}-price-min`}>
+          <label className="sr-only" htmlFor={`${prefix}-min`}>
             Minimumprijs in euro
           </label>
           <input
-            id={`${prefix}-price-min`}
+            id={`${prefix}-min`}
             name="min"
             type="number"
             inputMode="numeric"
             min={0}
-            placeholder="Min"
+            placeholder="Min €"
             defaultValue={min === undefined ? '' : min / 100}
             className={inputCls}
           />
           <span aria-hidden className="text-fg-muted">
             –
           </span>
-          <label className="sr-only" htmlFor={`${prefix}-price-max`}>
+          <label className="sr-only" htmlFor={`${prefix}-max`}>
             Maximumprijs in euro
           </label>
           <input
-            id={`${prefix}-price-max`}
+            id={`${prefix}-max`}
             name="max"
             type="number"
             inputMode="numeric"
             min={0}
-            placeholder="Max"
+            placeholder="Max €"
             defaultValue={max === undefined ? '' : max / 100}
             className={inputCls}
           />
         </div>
+        <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            name="inStock"
+            value="1"
+            defaultChecked={q.inStock}
+            className={checkboxCls}
+          />
+          Alleen op voorraad
+        </label>
       </fieldset>
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium">Staat</span>
-        <select name="condition" defaultValue={q.condition ?? ''} className={inputCls}>
-          <option value="">Alle</option>
-          {PRODUCT_CONDITIONS.map((c) => (
-            <option key={c} value={c}>
-              {productConditionLabel[c]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="flex min-h-11 items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          name="inStock"
-          value="1"
-          defaultChecked={q.inStock}
-          className="size-5"
-        />
-        Alleen op voorraad
-      </label>
       <div className="flex flex-wrap gap-2">
         <PixelButton type="submit">Filters toepassen</PixelButton>
         {filtered ? (
-          <PixelButton
-            href={href({
-              q: undefined,
-              brand: undefined,
-              condition: undefined,
-              min: undefined,
-              max: undefined,
-              inStock: undefined,
-              page: undefined,
-            })}
-            variant="ghost"
-          >
+          <PixelButton href={q.q ? `/shop?q=${encodeURIComponent(q.q)}` : '/shop'} variant="ghost">
             Wissen
           </PixelButton>
         ) : null}
@@ -189,59 +209,102 @@ async function ShopBody({ searchParams }: { searchParams: PageProps<'/shop'>['se
 
   return (
     <div className="space-y-8">
-      <header className="space-y-3">
-        <p className="text-gradient eyebrow">Shop</p>
-        <h1 className="font-heading text-3xl leading-tight sm:text-5xl">{title}</h1>
-        <p className="max-w-2xl text-fg-muted">
-          Apple, gaming, spelcomputers en retro. Elk product staat beschreven met zijn echte staat.
-        </p>
-        <ShopNotice />
+      <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-2">
+          <nav aria-label="Kruimelpad" className="text-sm text-fg-muted">
+            <Link href="/" className="hover:text-fg">
+              Home
+            </Link>{' '}
+            / <span className="text-fg">Shop</span>
+          </nav>
+          <h1 className="font-heading text-4xl leading-tight sm:text-5xl">{title}</h1>
+          <ShopNotice />
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <form role="search" action="/shop" className="relative sm:w-72">
+            {q.category.map((c) => (
+              <input key={c} type="hidden" name="category" value={c} />
+            ))}
+            <label htmlFor="shop-q" className="sr-only">
+              Zoek een product
+            </label>
+            <Icon
+              name="search"
+              className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-fg-muted"
+            />
+            <input
+              id="shop-q"
+              name="q"
+              type="search"
+              defaultValue={q.q ?? ''}
+              placeholder="Zoek een product"
+              className={cn(inputCls, 'pl-10')}
+            />
+          </form>
+          <form action="/shop" className="flex items-center">
+            {q.q ? <input type="hidden" name="q" value={q.q} /> : null}
+            {q.category.map((c) => (
+              <input key={c} type="hidden" name="category" value={c} />
+            ))}
+            {q.brand.map((b) => (
+              <input key={b} type="hidden" name="brand" value={b} />
+            ))}
+            {q.condition ? <input type="hidden" name="condition" value={q.condition} /> : null}
+            {q.inStock ? <input type="hidden" name="inStock" value="1" /> : null}
+            {min !== undefined ? <input type="hidden" name="min" value={min / 100} /> : null}
+            {max !== undefined ? <input type="hidden" name="max" value={max / 100} /> : null}
+            <label htmlFor="sort" className="sr-only">
+              Sorteren
+            </label>
+            <span className="relative block w-full sm:w-60">
+              <span
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-sm text-fg-muted"
+              >
+                Sorteer:
+              </span>
+              <AutoSubmitSelect
+                id="sort"
+                name="sort"
+                defaultValue={q.sort}
+                className={cn(inputCls, 'pl-[4.75rem] font-semibold')}
+              >
+                {PRODUCT_SORTS.map((s) => (
+                  <option key={s} value={s}>
+                    {productSortLabel[s]}
+                  </option>
+                ))}
+              </AutoSubmitSelect>
+            </span>
+            <noscript>
+              <button type="submit" className="ml-2 text-sm underline">
+                Toepassen
+              </button>
+            </noscript>
+          </form>
+        </div>
       </header>
 
-      <nav aria-label="Categorieën" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <ul className="flex gap-2">
-          {[{ slug: '', name: 'Alles' }, ...categories].map((c) => {
-            const active = (q.category ?? '') === c.slug
-            return (
-              <li key={c.slug || 'all'}>
-                <Link
-                  href={href({ category: c.slug || undefined, page: undefined })}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    'inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors',
-                    active
-                      ? 'border-primary bg-primary text-white shadow-[0_8px_24px_-10px_rgb(120_0_255/0.9)]'
-                      : 'border-glass-border bg-surface/70 text-fg-muted hover:border-fg/25 hover:text-fg',
-                  )}
-                >
-                  {c.name}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </nav>
-
       {demo ? (
-        <p className="flex items-start gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 text-sm">
-          <Icon name="info" className="mt-0.5 text-primary-soft" />
+        <p className="flex items-start gap-3 rounded-2xl border border-cta/40 bg-cta/10 p-4 text-sm">
+          <Icon name="info" className="mt-0.5 text-cta" />
           <span>
             <strong>Voorbeeldproducten.</strong> De winkel wordt gevuld; deze producten zijn
             voorbeelden en nog niet te koop.
           </span>
         </p>
       ) : !checkout.open ? (
-        <p className="flex items-start gap-3 rounded-2xl border border-glass-border bg-surface p-4 text-sm">
-          <Icon name="info" className="mt-0.5 text-primary-soft" />
+        <p className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-sm">
+          <Icon name="info" className="mt-0.5 text-primary" />
           De webshop wordt ingericht: je kunt al rondkijken en je winkelwagen vullen, bestellen kan
           binnenkort.
         </p>
       ) : null}
 
-      <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+      <div className="grid gap-8 lg:grid-cols-[16rem_1fr]">
+        <aside className="space-y-4">
           <details className="group card lg:hidden">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-5 font-medium">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-5 font-semibold">
               <span className="flex items-center gap-2">
                 <Icon name="filter" className="size-4" /> Filters
               </span>
@@ -250,48 +313,29 @@ async function ShopBody({ searchParams }: { searchParams: PageProps<'/shop'>['se
                 className="size-4 transition-transform group-open:rotate-180"
               />
             </summary>
-            <div className="px-5 pb-5">{filters('m')}</div>
+            <div className="px-3 pb-3">{filters('m')}</div>
           </details>
-          <div className="hidden card p-5 lg:block">{filters('d')}</div>
+          <div className="hidden lg:block">{filters('d')}</div>
+          <div
+            className={cn('relative hidden overflow-hidden card p-5 lg:block', MASCOT && 'pr-24')}
+          >
+            <p className="font-heading text-lg">Twijfel je?</p>
+            <p className="mt-1 text-sm text-fg-muted">Kom langs, we helpen je kiezen.</p>
+            <Link
+              href="/contact"
+              className="mt-3 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-cta"
+            >
+              Stel een vraag
+              <Icon name="arrowRight" className="size-4" />
+            </Link>
+            <Mascot className="absolute right-2 bottom-0 h-36" />
+          </div>
         </aside>
 
-        <section aria-label="Producten" className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-fg-muted" aria-live="polite">
-              {total} {total === 1 ? 'product' : 'producten'}
-            </p>
-            <form action="/shop" className="flex items-center gap-2">
-              {Object.entries({
-                q: q.q,
-                category: q.category,
-                brand: q.brand,
-                condition: q.condition,
-                min: min === undefined ? undefined : String(min / 100),
-                max: max === undefined ? undefined : String(max / 100),
-                inStock: q.inStock ? '1' : undefined,
-              }).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
-              <label htmlFor="sort" className="text-sm text-fg-muted">
-                Sorteren
-              </label>
-              <AutoSubmitSelect
-                id="sort"
-                name="sort"
-                defaultValue={q.sort}
-                className={cn(inputCls, 'w-auto')}
-              >
-                {PRODUCT_SORTS.map((s) => (
-                  <option key={s} value={s}>
-                    {productSortLabel[s]}
-                  </option>
-                ))}
-              </AutoSubmitSelect>
-              <noscript>
-                <button type="submit" className="text-sm underline">
-                  Toepassen
-                </button>
-              </noscript>
-            </form>
-          </div>
+        <section aria-label="Producten" className="space-y-4">
+          <p className="text-sm text-fg-muted" aria-live="polite">
+            {total} {total === 1 ? 'product' : 'producten'}
+          </p>
 
           {items.length === 0 ? (
             <EmptyState
@@ -318,9 +362,9 @@ async function ShopBody({ searchParams }: { searchParams: PageProps<'/shop'>['se
           )}
 
           {pages > 1 ? (
-            <nav aria-label="Pagina’s" className="flex items-center justify-center gap-3">
+            <nav aria-label="Pagina’s" className="flex items-center justify-center gap-3 pt-4">
               {q.page > 1 ? (
-                <PixelButton href={href({ page: q.page - 1 })} variant="secondary" size="sm">
+                <PixelButton href={params(q.page - 1)} variant="secondary" size="sm">
                   ← Vorige
                 </PixelButton>
               ) : null}
@@ -328,7 +372,7 @@ async function ShopBody({ searchParams }: { searchParams: PageProps<'/shop'>['se
                 Pagina {q.page} van {pages}
               </span>
               {q.page < pages ? (
-                <PixelButton href={href({ page: q.page + 1 })} variant="secondary" size="sm">
+                <PixelButton href={params(q.page + 1)} variant="secondary" size="sm">
                   Volgende →
                 </PixelButton>
               ) : null}

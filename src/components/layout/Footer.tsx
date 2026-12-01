@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { readShopConfig } from '@/config/shop'
 import { site } from '@/config/site'
 import { Icon, type IconName } from '@/components/ui/Icon'
-import { LogoMark } from './Logo'
+import { cacheLife } from 'next/cache'
+import { LogoMark, Wordmark } from './Logo'
 import { EffectsToggle } from './EffectsToggle'
 import { SoundToggle } from './SoundToggle'
 import { ThemeToggle } from './ThemeToggle'
@@ -15,6 +16,7 @@ const columns = [
       { href: '/shop?category=apple', label: 'Apple' },
       { href: '/shop?category=gaming', label: 'Gaming' },
       { href: '/shop?category=consoles', label: 'Spelcomputers' },
+      { href: '/shop?category=accessoires', label: 'Accessoires' },
       { href: '/shop?category=retro', label: 'Retro & Game Boy' },
     ],
   },
@@ -54,23 +56,30 @@ const socialIcon: Record<string, IconName> = {
   TikTok: 'external',
 }
 
-export function Footer() {
+/** The current year, cached for a day (no request-time data needed). */
+async function currentYear() {
+  'use cache'
+  cacheLife('days')
+  return new Date().getFullYear()
+}
+
+export async function Footer() {
+  const year = await currentYear()
   const cfg = readShopConfig()
   const b = cfg.business
   return (
-    <footer className="relative mt-24 border-t border-glass-border bg-surface/50 pb-28 backdrop-blur lg:pb-10">
+    <footer className="relative mt-24 border-t border-line pb-10">
       <div
         aria-hidden
-        className="absolute inset-x-0 -top-px h-px bg-linear-90 from-transparent via-[rgb(120_0_255/0.7)] to-transparent"
+        className="absolute inset-x-0 -top-px h-px bg-linear-90 from-transparent via-[rgb(46_230_198/0.4)] to-transparent"
       />
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-14 sm:px-6 lg:grid-cols-[1.2fr_2.2fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-14 sm:px-6 lg:grid-cols-[1.2fr_2.2fr]">
         <div className="space-y-5">
           <div className="flex items-center gap-2.5">
-            <LogoMark className="h-[1.375rem] w-[1.125rem]" />
-            <p className="font-pixel text-[0.75rem]">
-              <span className="text-gb-text">SAVE</span>SLOT
-            </p>
+            <LogoMark className="h-8 w-7" />
+            <Wordmark />
           </div>
+          <p className="eyebrow !tracking-[0.3em]">{site.tagline}</p>
           <p className="max-w-sm text-sm text-fg-muted">{site.description}</p>
           {b ? (
             <address className="space-y-1.5 text-sm text-fg-muted not-italic">
@@ -142,8 +151,14 @@ export function Footer() {
           ))}
         </div>
       </div>
-      <div className="mx-auto mt-10 max-w-7xl px-4 sm:px-6">
+      <div className="mx-auto mt-10 max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-fg-muted">
+            <Wordmark className="text-[0.6875rem]" /> · © {year}
+          </p>
+          <p className="text-sm text-fg-muted">Jouw voortgang is opgeslagen.</p>
+        </div>
+        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-3xl text-xs text-fg-muted">{site.disclaimer}</p>
           <div className="flex flex-wrap items-center gap-x-4">
             <ThemeToggle />

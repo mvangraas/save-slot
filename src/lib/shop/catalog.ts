@@ -1,14 +1,19 @@
 import type { Product, ProductQuery } from './types'
 
+/** A query value that may be one string or several. */
+export const asList = (v: string | string[] | undefined) =>
+  (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean)
+
 const norm = (v: string) => v.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 /** Filters and sorts an in-memory product list (memory store and demo catalogue). */
 export function filterProducts(list: Product[], q: ProductQuery) {
   const words = q.q ? norm(q.q).split(/\s+/).filter(Boolean) : []
-  const brand = q.brand ? norm(q.brand) : null
+  const cats = asList(q.category)
+  const brands = asList(q.brand).map(norm)
   const filtered = list
-    .filter((p) => !q.category || p.categorySlug === q.category)
-    .filter((p) => !brand || norm(p.brand ?? '') === brand)
+    .filter((p) => cats.length === 0 || cats.includes(p.categorySlug ?? ''))
+    .filter((p) => brands.length === 0 || brands.includes(norm(p.brand ?? '')))
     .filter((p) => !q.condition || p.condition === q.condition)
     .filter((p) => !q.inStock || p.stock > 0)
     .filter((p) => q.minPriceCents === undefined || p.priceCents >= q.minPriceCents)

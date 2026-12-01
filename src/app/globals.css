@@ -24,10 +24,16 @@
   --color-shell-100: #e6e6ee;
 
   /* Brand accent: neon purple */
-  --color-primary: #7800ff;
-  --color-primary-hover: #8a1fff;
-  --color-primary-soft: #b98cff;
-  --color-primary-deep: #2a0a59;
+  --color-primary: #2ee6c6;
+  --color-primary-hover: #5cefd6;
+  --color-primary-soft: #2ee6c6;
+  --color-primary-deep: #0e3a40;
+  --color-on-primary: #04221d;
+  /* call-to-action orange (cart, badges, links) */
+  --color-cta: #ff8a3d;
+  --color-cta-hover: #ffa064;
+  --color-on-cta: #2a1100;
+  --color-cream: #f4ead8;
 
   /* Neon accents */
   --color-neon-violet: #8b5cf6;
@@ -50,7 +56,7 @@
 
   /* Signals */
   --color-power: #f43f5e;
-  --color-sticker: #c4b5fd;
+  --color-sticker: #ff8a3d;
   --color-sticker-red: #be123c; /* white text passes AA */
 
   /* Cartridge plastics */
@@ -141,10 +147,10 @@
   @keyframes pulse-dot {
     0%,
     100% {
-      box-shadow: 0 0 0 0 rgb(160 80 255 / 0.6);
+      box-shadow: 0 0 0 0 rgb(46 230 198 / 0.6);
     }
     50% {
-      box-shadow: 0 0 0 6px rgb(160 80 255 / 0);
+      box-shadow: 0 0 0 6px rgb(46 230 198 / 0);
     }
   }
   @keyframes shimmer {
@@ -159,22 +165,22 @@
 /* ------------------------------------------------------------------ */
 :root,
 [data-theme='dark'] {
-  --bg: #050505;
-  --surface: #111116;
-  --surface-2: #18181f;
-  --border: #26262e;
-  --text: #ffffff;
-  --text-muted: #a1a1aa;
+  --bg: #07121a;
+  --surface: #0b1c26;
+  --surface-2: #0f2733;
+  --border: #17323f;
+  --text: #f2f6f7;
+  --text-muted: #9db0b9;
   --accent-gb-text: #a3e635;
   --accent-gbc-text: var(--color-neon-violet-soft);
   --focus: var(--color-primary-soft);
   --danger: #fda4af;
   --success: #86efac;
-  --glow-1: rgb(120 0 255 / 0.2);
-  --glow-2: rgb(120 0 255 / 0.1);
-  --glow-3: rgb(160 80 255 / 0.08);
-  --grid-line: rgb(255 255 255 / 0.035);
-  --glass: rgb(17 17 22 / 0.7);
+  --glow-1: rgb(46 230 198 / 0.06);
+  --glow-2: rgb(46 230 198 / 0.04);
+  --glow-3: rgb(255 138 61 / 0.03);
+  --grid-line: rgb(255 255 255 / 0.02);
+  --glass: rgb(11 28 38 / 0.8);
   --glass-border: rgb(255 255 255 / 0.07);
   --highlight: rgb(255 255 255 / 0.06);
   --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 20px 50px -30px rgb(0 0 0 / 0.9);
@@ -185,7 +191,12 @@
 }
 
 [data-theme='light'] {
-  --color-primary-soft: #6200d1;
+  --color-primary: #0b7a67;
+  --color-primary-hover: #0a6a59;
+  --color-on-primary: #ffffff;
+  --color-cream: #0b1c26;
+  --color-primary-soft: #0c7a68;
+  --color-cta: #c2560f;
   /* the cyan accent darkens so it works as text on white and under white text */
   --color-lcd-900: #ffffff;
   --color-lcd-700: #155e75;
@@ -203,9 +214,9 @@
   --focus: #6d28d9;
   --danger: #be123c;
   --success: #15803d;
-  --glow-1: rgb(120 0 255 / 0.1);
-  --glow-2: rgb(120 0 255 / 0.06);
-  --glow-3: rgb(160 80 255 / 0.05);
+  --glow-1: rgb(46 230 198 / 0.08);
+  --glow-2: rgb(46 230 198 / 0.05);
+  --glow-3: rgb(255 138 61 / 0.04);
   --grid-line: rgb(10 10 18 / 0.04);
   --glass: rgb(255 255 255 / 0.72);
   --glass-border: rgb(10 10 18 / 0.08);
@@ -321,7 +332,7 @@
   }
 
   ::selection {
-    background: rgb(120 0 255 / 0.55);
+    background: rgb(46 230 198 / 0.55);
     color: #fff;
   }
 
@@ -372,17 +383,17 @@
     box-shadow 300ms ease;
   &:hover {
     transform: translateY(-3px);
-    border-color: rgb(120 0 255 / 0.55);
+    border-color: rgb(46 230 198 / 0.55);
     box-shadow:
       var(--shadow-card),
-      0 0 0 1px rgb(120 0 255 / 0.2),
-      0 18px 50px -20px rgb(120 0 255 / 0.55);
+      0 0 0 1px rgb(46 230 198 / 0.2),
+      0 18px 50px -20px rgb(46 230 198 / 0.55);
   }
 }
 
 /* Gradient text for key words. */
 @utility text-gradient {
-  background-image: linear-gradient(100deg, #a45cff 0%, #8a1fff 55%, #b98cff 100%);
+  background-image: linear-gradient(100deg, #2ee6c6 0%, #5cefd6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -399,9 +410,9 @@
     border-radius: inherit;
     background: linear-gradient(
       135deg,
-      rgb(160 80 255 / 0.8),
-      rgb(120 0 255 / 0.2),
-      rgb(160 80 255 / 0.6)
+      rgb(46 230 198 / 0.8),
+      rgb(46 230 198 / 0.2),
+      rgb(46 230 198 / 0.6)
     );
     mask:
       linear-gradient(#000 0 0) content-box,

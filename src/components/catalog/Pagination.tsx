@@ -58,7 +58,7 @@ export function Pagination({ basePath, query, pageCount, omitPlatform, extra }: 
             className={cn(
               item,
               p === query.page
-                ? 'bg-primary text-white shadow-[0_8px_24px_-10px_rgb(120_0_255/0.8)]'
+                ? 'bg-primary text-on-primary shadow-[0_8px_24px_-10px_rgb(46_230_198/0.8)]'
                 : 'text-fg-muted hover:bg-fg/[0.06] hover:text-fg',
             )}
           >

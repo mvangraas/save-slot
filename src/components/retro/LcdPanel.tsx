@@ -43,7 +43,7 @@ export function LcdPanel({
             aria-hidden
             className={cn(
               'size-1.5 animate-pulse-dot rounded-full',
-              tone === 'gb' ? 'bg-[#a3e635]' : 'bg-[#b98cff]',
+              tone === 'gb' ? 'bg-[#a3e635]' : 'bg-[#2ee6c6]',
             )}
           />
           {bezelLabel}
@@ -64,7 +64,7 @@ export function LcdPanel({
           aria-hidden
           className={cn(
             'pointer-events-none absolute -top-24 -left-16 size-72 rounded-full blur-3xl',
-            tone === 'gb' ? 'bg-[rgb(163_230_53/0.14)]' : 'bg-[rgb(120_0_255/0.22)]',
+            tone === 'gb' ? 'bg-[rgb(163_230_53/0.14)]' : 'bg-[rgb(46_230_198/0.22)]',
           )}
         />
         <span

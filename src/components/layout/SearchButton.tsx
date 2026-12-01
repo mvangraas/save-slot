@@ -33,7 +33,7 @@ export function SearchButton() {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex size-11 items-center justify-center rounded-xl text-fg transition-colors hover:bg-fg/[0.06] hover:text-primary-soft"
+        className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-surface text-fg transition-colors hover:border-primary hover:text-primary"
       >
         <Icon name={open ? 'close' : 'search'} />
         <span className="sr-only">{open ? 'Zoeken sluiten' : 'Zoeken'}</span>
@@ -65,7 +65,7 @@ export function SearchButton() {
           />
           <button
             type="submit"
-            className="min-h-10 rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
+            className="min-h-10 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover"
           >
             Zoeken
           </button>

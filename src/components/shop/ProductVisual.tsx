@@ -7,7 +7,7 @@ import {
   type ProductImage,
 } from '@/lib/shop/types'
 import { formatPrice } from '@/lib/format'
-import { DeviceArt } from './DeviceArt'
+import { ProductIcon } from './ProductIcon'
 
 /** First product photo, or a brand-free illustration until the owner adds photos. */
 export function ProductVisual({
@@ -29,7 +29,8 @@ export function ProductVisual({
         alt={image.alt ?? product.name}
         loading={sizes === 'large' ? 'eager' : 'lazy'}
         className={cn(
-          'aspect-square w-full bg-surface-2 object-contain transition-transform duration-500 group-hover:scale-[1.04]',
+          'w-full bg-surface-2 object-contain transition-transform duration-500 group-hover:scale-[1.04]',
+          sizes === 'large' ? 'aspect-square' : 'aspect-[2/1]',
           className,
         )}
       />
@@ -38,13 +39,20 @@ export function ProductVisual({
   return (
     <div
       role="img"
-      aria-label={`${product.name} (illustratie, nog geen foto)`}
+      aria-label={`${product.name} (nog geen foto)`}
       className={cn(
-        'aspect-square w-full bg-[radial-gradient(circle_at_50%_40%,#1a1030,transparent_70%)] p-6 transition-transform duration-500 group-hover:scale-[1.04]',
+        'grid aspect-[2/1] w-full place-items-center bg-[#123f4a] text-primary',
+        sizes === 'large' && 'aspect-square',
         className,
       )}
     >
-      <DeviceArt kind={visualKindFor(product)} />
+      <ProductIcon
+        kind={visualKindFor(product)}
+        className={cn(
+          'transition-transform duration-500 group-hover:scale-110',
+          sizes === 'large' ? 'size-28' : 'size-12',
+        )}
+      />
     </div>
   )
 }
@@ -82,7 +90,7 @@ export function BadgePill({ badge, className }: { badge: ProductBadge; className
   return (
     <span
       className={cn(
-        'inline-flex rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white shadow-[0_0_16px_rgb(120_0_255/0.6)]',
+        'inline-flex rounded-md bg-cta px-2 py-0.5 text-xs font-semibold text-on-cta',
         className,
       )}
     >
@@ -103,7 +111,7 @@ export function PriceTag({
   const sale = compareAtCents !== null && compareAtCents > priceCents
   return (
     <p className="flex flex-wrap items-baseline gap-2">
-      <span className={cn('font-heading', size === 'lg' ? 'text-3xl' : 'text-lg')}>
+      <span className={cn('font-heading text-primary', size === 'lg' ? 'text-3xl' : 'text-xl')}>
         {formatPrice(priceCents)}
       </span>
       {sale ? (

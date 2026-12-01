@@ -16,7 +16,7 @@ import { Icon } from '@/components/ui/Icon'
 import { formatPrice } from '@/lib/format'
 import { cart, setDiscountCode, useCart, useDiscountCode } from '@/lib/shop/cart'
 import { visualKindFor } from '@/lib/shop/catalog'
-import { DeviceArt } from './DeviceArt'
+import { ProductIcon } from './ProductIcon'
 
 /** Loads current product data for the ids in the cart; prices always come from the server. */
 export function useCartProducts() {
@@ -130,8 +130,14 @@ export function CartView({
                 className="size-20 rounded-xl bg-surface-2 object-contain"
               />
             ) : (
-              <div aria-hidden className="size-20 rounded-xl bg-surface-2 p-2">
-                <DeviceArt kind={visualKindFor({ name: p.name, categorySlug: p.categorySlug })} />
+              <div
+                aria-hidden
+                className="grid size-20 place-items-center rounded-xl bg-[#123f4a] text-primary"
+              >
+                <ProductIcon
+                  kind={visualKindFor({ name: p.name, categorySlug: p.categorySlug })}
+                  className="size-8"
+                />
               </div>
             )}
             <div className="min-w-40 flex-1">

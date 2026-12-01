@@ -47,7 +47,7 @@ export type Product = {
 
 export const PRODUCT_SORTS = ['popular', 'newest', 'price_asc', 'price_desc', 'name'] as const
 export const productSortLabel: Record<(typeof PRODUCT_SORTS)[number], string> = {
-  popular: 'Populariteit',
+  popular: 'Populair',
   newest: 'Nieuwste',
   price_asc: 'Prijs laag-hoog',
   price_desc: 'Prijs hoog-laag',
@@ -57,8 +57,10 @@ export type ProductSort = (typeof PRODUCT_SORTS)[number]
 
 export type ProductQuery = {
   q?: string
-  category?: string
-  brand?: string
+  /** One or more category slugs (any of them). */
+  category?: string | string[]
+  /** One or more brands (any of them). */
+  brand?: string | string[]
   condition?: ProductCondition
   inStock?: boolean
   minPriceCents?: number

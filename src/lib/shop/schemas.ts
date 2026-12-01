@@ -77,6 +77,18 @@ export const checkoutSchema = z
     }
   })
 
+/** ?x=a&x=b → ['a', 'b'] (max 10 values of max 60 characters). */
+const stringList = z
+  .union([z.string(), z.array(z.string())])
+  .optional()
+  .transform((v) =>
+    (Array.isArray(v) ? v : v ? [v] : [])
+      .map((s) => s.trim())
+      .filter((s) => s && s.length <= 60)
+      .slice(0, 10),
+  )
+  .catch([])
+
 /** Whole euros in a filter (?min=100) → cents. */
 const euroFilter = z.coerce
   .number()
@@ -89,8 +101,8 @@ const euroFilter = z.coerce
 
 export const productQuerySchema = z.object({
   q: z.string().trim().max(80).optional().catch(undefined),
-  category: z.string().trim().max(60).optional().catch(undefined),
-  brand: z.string().trim().max(60).optional().catch(undefined),
+  category: stringList,
+  brand: stringList,
   condition: z.enum(PRODUCT_CONDITIONS).optional().catch(undefined),
   min: euroFilter,
   max: euroFilter,

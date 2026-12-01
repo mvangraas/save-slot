@@ -26,7 +26,8 @@ export function RepairTimeline({
             className={cn(
               'flex items-center gap-2 rounded-xl border border-glass-border p-2.5 text-xs font-medium sm:flex-col sm:text-center',
               i < current && 'border-[#a3e635]/25 bg-[#a3e635]/10 text-gb-text',
-              i === current && 'bg-primary text-white shadow-[0_8px_24px_-10px_rgb(120_0_255/0.8)]',
+              i === current &&
+                'bg-primary text-on-primary shadow-[0_8px_24px_-10px_rgb(46_230_198/0.8)]',
               i > current && 'bg-surface-2 text-fg-muted',
             )}
           >

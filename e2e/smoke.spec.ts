@@ -4,11 +4,11 @@ import { expect, test } from '@playwright/test'
 test('home shows the hero, both platforms and the disclaimer', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Upgrade je wereld.')
-  await expect(page.getByText('Ontdek de nieuwste technologie')).toBeVisible()
+  await expect(page.getByText('Ontdek de beste Apple producten')).toBeVisible()
   for (const name of [/^Apple/, /^Gaming/, /^Spelcomputers/, /^Reparaties/]) {
     await expect(page.getByRole('main').getByRole('link', { name }).first()).toBeVisible()
   }
-  await expect(page.getByRole('heading', { name: 'Onze top producten' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /top producten/i })).toBeVisible()
   await expect(page.getByText(/niet verbonden aan Apple, Sony, Microsoft/)).toBeVisible()
 })
 
@@ -37,19 +37,21 @@ test('reduce effects toggle sets the html flag', async ({ page }) => {
 })
 
 test('navigation marks the current page', async ({ page }) => {
-  // A public page: signed-out visits to /wishlist redirect to /login, which raced this check.
+  const isDesktop = (page.viewportSize()?.width ?? 0) >= 1024
+  const nav = async () => {
+    if (isDesktop) return page.getByRole('navigation', { name: 'Hoofdmenu' })
+    await page.getByRole('button', { name: 'Menu openen' }).click()
+    return page.getByRole('navigation', { name: 'Menu' })
+  }
   await page.goto('/repairs')
   await expect(
-    page.locator('a[aria-current="page"]').filter({ hasText: 'Reparaties', visible: true }).first(),
-  ).toBeVisible()
-  await page.goto('/shop?category=consoles')
-  const isDesktop = (page.viewportSize()?.width ?? 0) >= 1024
-  if (isDesktop) {
-    await expect(page.getByRole('link', { name: 'Consoles', exact: true })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
-  }
+    (await nav()).getByRole('link', { name: 'Reparaties', exact: true }),
+  ).toHaveAttribute('aria-current', 'page')
+  await page.goto('/shop?category=gaming')
+  await expect((await nav()).getByRole('link', { name: 'Gaming', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
 })
 
 test('component preview renders in both themes', async ({ page }) => {

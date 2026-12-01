@@ -47,7 +47,7 @@ async function Body({ searchParams }: PageProps<'/admin/repairs'>) {
             key={s}
             href={`/admin/repairs?status=${s}`}
             aria-current={status.success && status.data === s ? 'page' : undefined}
-            className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase aria-[current=page]:bg-primary aria-[current=page]:text-white"
+            className="rounded-xl bg-surface-2 px-3 py-2 font-display text-xs uppercase aria-[current=page]:bg-primary aria-[current=page]:text-on-primary"
           >
             {repairStatusLabel[s]}
           </Link>

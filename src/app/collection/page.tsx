@@ -131,7 +131,7 @@ async function CollectionBody({
               className={cn(
                 'inline-flex min-h-11 items-center px-3 font-display text-sm uppercase',
                 tab === t
-                  ? 'bg-primary text-white shadow-[0_8px_24px_-10px_rgb(120_0_255/0.8)]'
+                  ? 'bg-primary text-on-primary shadow-[0_8px_24px_-10px_rgb(46_230_198/0.8)]'
                   : 'bg-surface-2 text-fg-muted hover:text-fg',
               )}
             >
@@ -149,7 +149,7 @@ async function CollectionBody({
                   className={cn(
                     'inline-flex min-h-11 items-center px-3 font-display text-xs uppercase',
                     view === v
-                      ? 'bg-primary text-white shadow-[0_8px_24px_-10px_rgb(120_0_255/0.8)]'
+                      ? 'bg-primary text-on-primary shadow-[0_8px_24px_-10px_rgb(46_230_198/0.8)]'
                       : 'bg-surface-2 text-fg-muted hover:text-fg',
                   )}
                 >
